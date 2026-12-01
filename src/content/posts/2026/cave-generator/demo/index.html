@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Cave Generator</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #f2d9ff; display: grid; place-items: center; overflow: hidden; }
+      canvas { max-width: 100vw; max-height: 100vh; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <script src="rot.min.js"></script>
+    <script>
+      const display = new ROT.Display({ width: 80, height: 40, fontSize: 14, bg: '#f2d9ff' });
+      document.body.append(display.getContainer());
+
+      function cave(seed) {
+        ROT.RNG.setSeed(seed);
+        const map = new ROT.Map.Cellular(80, 40);
+        map.randomize(0.5);
+        for (let i = 0; i < 4; i++) map.create();
+        map.connect((x, y, open) => display.draw(x, y, ' ', null, open ? '#f2d9ff' : '#441f6f'), 1);
+      }
+
+      cave(2026);
+      display.getContainer().addEventListener('click', () => cave(Date.now()));
+    </script>
+  </body>
+</html>

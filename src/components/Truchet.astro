@@ -1,0 +1,65 @@
+---
+import { pathRound, type Path } from 'd3-path';
+import { seededRandom } from '@/lib/random';
+
+interface Props {
+  seed: string;
+  cols: number;
+  rows: number;
+}
+const { seed, cols, rows } = Astro.props;
+
+const PALETTES = [
+  ['#441f6f', '#8976af', '#f2d9ff', '#e5cde3'],
+  ['#2b1147', '#441f6f', '#c39be0', '#f4efff'],
+  ['#441f6f', '#e05d9a', '#f2d9ff', '#8976af'],
+  ['#1d0d33', '#6b3fa0', '#ffb3d9', '#e5cde3'],
+];
+const Size = 40;
+const HalfPi = Math.PI / 2;
+
+function cornerArc(p: Path, x: number, y: number, angle: number) {
+  const R = Size / 2;
+  p.moveTo(x + R * Math.cos(angle), y + R * Math.sin(angle));
+  p.arc(x, y, R, angle, angle + HalfPi);
+}
+
+function tilePath(x: number, y: number, flipped: boolean): string {
+  const p = pathRound(2);
+  if (flipped) {
+    cornerArc(p, x, y, 0);
+    cornerArc(p, x + Size, y + Size, 2 * HalfPi);
+  } else {
+    cornerArc(p, x + Size, y, HalfPi);
+    cornerArc(p, x, y + Size, -HalfPi);
+  }
+  return p.toString();
+}
+
+const rand = seededRandom(seed);
+const [ink, mid, light, bg] = PALETTES[Math.floor(rand() * PALETTES.length)];
+const strokeWidth = (Size * (0.18 + rand() * 0.14)).toFixed(1);
+const w = cols * Size;
+const h = rows * Size;
+
+const tiles = Array.from({ length: cols * rows }, (_, i) => {
+  const x = (i % cols) * Size;
+  const y = Math.floor(i / cols) * Size;
+  const stroke = rand() < 0.22 ? mid : ink;
+  const filled = rand() < 0.08;
+  const d = tilePath(x, y, rand() < 0.5);
+  return { x, y, stroke, filled, d };
+});
+---
+
+<svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width={w} height={h} fill={bg} />
+  <g fill="none" stroke-width={strokeWidth} stroke-linecap="round">
+    {tiles.map((t) => (
+      <>
+        {t.filled && <rect x={t.x} y={t.y} width={Size} height={Size} fill={light} />}
+        <path d={t.d} stroke={t.stroke} />
+      </>
+    ))}
+  </g>
+</svg>

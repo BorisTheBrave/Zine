@@ -1,0 +1,6 @@
+dist/
+.astro/
+public/content/
+public/vendor/
+package-lock.json
+src/content/

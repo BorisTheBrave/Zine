@@ -1,0 +1,54 @@
+---
+import Base from '@/layouts/Base.astro';
+import { href } from '@/lib/site';
+import { loadZines } from '@/lib/zines';
+import ZineCover from '@/components/ZineCover.astro';
+
+const zines = await loadZines();
+---
+
+<Base title="Zine">
+  <h1 class="section-title">The Zine</h1>
+  <div class="zines">
+    {[...zines.values()].map((zine) => (
+      <a class="zine" href={href(`zine/${zine.number}/`)}>
+        <ZineCover zine={zine}>
+          <span class="year">{zine.number}</span>
+        </ZineCover>
+        <span class="count">{zine.articles.length} articles</span>
+      </a>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .zines {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .zine {
+    color: var(--purple);
+  }
+  .zine:hover :global(.cover) {
+    translate: 0 -4px;
+  }
+  .year {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--purple);
+    color: var(--purple-pale);
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 2rem;
+    padding: 0.2rem 0.75rem;
+  }
+  .count {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+  }
+</style>

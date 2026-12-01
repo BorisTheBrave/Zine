@@ -1,0 +1,6 @@
+name: Sample Author
+avatar: ./sample-author.png
+bio: A sample profile.
+links:
+  - label: Website
+    url: https://www.procjam.com/

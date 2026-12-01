@@ -1,0 +1,66 @@
+---
+import Base from '@/layouts/Base.astro';
+import PostGrid from '@/components/PostGrid.astro';
+import HexFace from '@/components/HexFace.astro';
+import { loadAuthors } from '@/lib/authors';
+
+export async function getStaticPaths() {
+  const authors = await loadAuthors();
+  return authors.map((author) => ({ params: { author: author.slug }, props: { author } }));
+}
+const { author } = Astro.props;
+const p = author.profile;
+const links = [...(p?.github ? [{ label: 'GitHub', url: `https://github.com/${p.github}` }] : []), ...(p?.links ?? [])];
+---
+
+<Base title={author.name} description={p?.bio}>
+  <header class="author">
+    <svg viewBox="-7 -7 14 14" aria-hidden="true">
+      <HexFace seed={author.slug} photo={author.photo} />
+    </svg>
+    <div>
+      <h1>{author.name}</h1>
+      {p?.bio && <p class="bio">{p.bio}</p>}
+      {links.length > 0 && (
+        <p class="links">
+          {links.map((l) => (
+            <a href={l.url} rel="me noopener">
+              {l.label}
+            </a>
+          ))}
+        </p>
+      )}
+    </div>
+  </header>
+  <PostGrid posts={author.posts} />
+</Base>
+
+<style>
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 1rem 0 2rem;
+  }
+  svg {
+    width: 8rem;
+    flex: none;
+  }
+  svg :global(.rim) {
+    fill: var(--purple);
+  }
+  h1 {
+    font-size: 2.4rem;
+    font-weight: 900;
+    margin: 0;
+  }
+  .bio {
+    margin: 0.25rem 0 0;
+    max-width: 40rem;
+  }
+  .links {
+    display: flex;
+    gap: 1rem;
+    margin: 0.4rem 0 0;
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+import Base from '@/layouts/Base.astro';
+import PostGrid from '@/components/PostGrid.astro';
+import { href } from '@/lib/site';
+import * as Posts from '@/lib/posts';
+import { loadZines } from '@/lib/zines';
+
+const posts = await Posts.all();
+const byYear = Map.groupBy(posts, (p) => p.data.year);
+const zines = await loadZines();
+---
+
+<Base hero>
+  {[...byYear].map(([year, list]) => (
+    <section>
+      <h2 class="section-title year">
+        <a href={href(`${year}/`)}>{year}</a>
+        {zines.has(year) && (
+          <a class="btn" href={href(`zine/${year}/`)}>
+            Read the {year} zine
+          </a>
+        )}
+      </h2>
+      <PostGrid posts={list} />
+    </section>
+  ))}
+</Base>
+
+<style>
+  .year {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .year > a:first-child {
+    color: inherit;
+  }
+</style>

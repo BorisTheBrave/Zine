@@ -1,0 +1,27 @@
+---
+import type { Post } from '@/lib/posts';
+import Truchet from '@/components/Truchet.astro';
+import QrCode from '@/components/QrCode.astro';
+
+interface Props {
+  post: Post;
+  url: string;
+}
+const { post, url } = Astro.props;
+const verb = post.data.demo ? 'Play it' : 'Watch it';
+---
+
+<figure class="live">
+  <div class="frame">
+    {post.poster ? <img src={post.poster} alt="" /> : <Truchet seed={post.id} cols={16} rows={10} />}
+  </div>
+  <figcaption>
+    <span class="qr">
+      <QrCode text={url} />
+    </span>
+    <span>
+      <strong>{verb} on the web</strong>
+      <span class="url">{url}</span>
+    </span>
+  </figcaption>
+</figure>

@@ -1,0 +1,14 @@
+---
+import QRCode from 'qrcode';
+
+interface Props {
+  text: string;
+}
+const svg = await QRCode.toString(Astro.props.text, {
+  type: 'svg',
+  margin: 0,
+  color: { dark: '#441f6fff', light: '#00000000' },
+});
+---
+
+<Fragment set:html={svg} />

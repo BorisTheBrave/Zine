@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import { href, formatDate } from '@/lib/site';
+import type { Post } from '@/lib/posts';
+import Truchet from '@/components/Truchet.astro';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const d = post.data;
+---
+
+<article class="card">
+  <a class="thumb" href={post.url} tabindex="-1" aria-hidden="true">
+    {d.cover ? <Image src={d.cover} alt="" width={520} /> : <Truchet seed={post.id} cols={13} rows={8} />}
+    {(d.demo || d.video) && <span class="badge">{d.demo ? 'Playable' : 'Video'}</span>}
+  </a>
+  <div class="body">
+    <h3>
+      <a href={post.url}>{d.title}</a>
+    </h3>
+    {d.description && <p>{d.description}</p>}
+  </div>
+  <footer>
+    <span>{d.authors.join(', ')}</span>
+    <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+    {post.zines.map((n) => (
+      <a class="tag" href={href(`zine/${n}/`)}>
+        Zine {n}
+      </a>
+    ))}
+  </footer>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 500 / 325;
+    overflow: hidden;
+  }
+  .thumb :global(img),
+  .thumb :global(svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .badge {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    background: var(--purple);
+    color: var(--purple-pale);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+  }
+  .body {
+    padding: 0.9rem 1.1rem 0.4rem;
+    flex: 1;
+  }
+  h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+  }
+  h3 a {
+    color: inherit;
+  }
+  .body p {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    background: var(--panel-tint);
+    border-top: 1px solid var(--panel-edge);
+    padding: 0.5rem 1.1rem;
+    font-size: 0.75rem;
+    color: #5a4a6e;
+  }
+</style>

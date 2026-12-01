@@ -1,0 +1,161 @@
+---
+import HexFace from './HexFace.astro';
+import { type Author } from '@/lib/authors';
+import { href } from '@/lib/site';
+import { Direction, Grid, Orientation, defineHex, type Hex } from 'honeycomb-grid';
+import { seededRandom } from '@/lib/random';
+
+interface Props {
+  authors: Author[];
+}
+const { authors } = Astro.props;
+
+const R = 6.4;
+const Tile = defineHex({ dimensions: R, orientation: Orientation.FLAT });
+const NEIGHBOURS = [Direction.N, Direction.NE, Direction.SE, Direction.S, Direction.SW, Direction.NW];
+
+function grow(count: number, seed: string): Hex[] {
+  const rand = seededRandom(seed);
+  const grid = new Grid(Tile);
+  const centre = grid.createHex({ q: 0, r: 0 });
+  const key = (h: Hex) => `${h.q},${h.r}`;
+  const placed = count > 0 ? [centre] : [];
+  const taken = new Set(placed.map(key));
+  while (placed.length < count) {
+    const frontier = new Map<string, Hex>();
+    for (const hex of placed) {
+      for (const dir of NEIGHBOURS) {
+        const next = grid.neighborOf(hex, dir);
+        if (!taken.has(key(next))) frontier.set(key(next), next);
+      }
+    }
+    const options = [...frontier.values()];
+    const pick = () => options[Math.floor(rand() * options.length)];
+    let best = pick();
+    for (let i = 0; i < 2; i++) {
+      const candidate = pick();
+      if (grid.distance(candidate, centre) < grid.distance(best, centre)) best = candidate;
+    }
+    placed.push(best);
+    taken.add(key(best));
+  }
+  return placed;
+}
+
+const cells = grow(authors.length, 'procjam-authors').map((hex) => [hex.x, hex.y]);
+const xs = cells.map(([x]) => x);
+const ys = cells.map(([, y]) => y);
+const pad = R * 1.6;
+const minX = Math.min(...xs) - pad;
+const minY = Math.min(...ys) - pad;
+const w = Math.max(...xs) - minX + pad;
+const h = Math.max(...ys) - minY + pad;
+---
+
+<figure class="wall">
+  <svg
+    viewBox={`${minX.toFixed(2)} ${minY.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`}
+    role="list"
+    aria-label="Everyone who has written for the zine"
+  >
+    {authors.map((a, i) => (
+      <a role="listitem" href={href(`authors/${a.slug}/`)} data-name={a.name} data-count={a.posts.length}>
+        <title>{a.name}</title>
+        <g transform={`translate(${cells[i][0].toFixed(3)} ${cells[i][1].toFixed(3)})`}>
+          <g class="hex" style={`--d:${i * 25}ms`}>
+            <HexFace seed={a.slug} photo={a.photo} />
+          </g>
+        </g>
+      </a>
+    ))}
+  </svg>
+  <figcaption aria-live="polite">
+    <span class="count">{authors.length}</span> <span class="who">people have written for the zine</span>
+  </figcaption>
+</figure>
+
+<script>
+  for (const wall of document.querySelectorAll<HTMLElement>('.wall')) {
+    const who = wall.querySelector('.who')!;
+    const count = wall.querySelector('.count')!;
+    const idle = [count.textContent, who.textContent];
+    const show = (a: SVGAElement) => {
+      if (a.nextElementSibling) {
+        a.querySelector<SVGGElement>('.hex')!.style.animation = 'none';
+        a.parentNode!.appendChild(a);
+      }
+      const n = Number(a.dataset.count);
+      count.textContent = '';
+      who.textContent = `${a.dataset.name} · ${n} ${n === 1 ? 'post' : 'posts'}`;
+    };
+    const reset = () => ([count.textContent, who.textContent] = idle);
+    for (const a of wall.querySelectorAll<SVGAElement>('a')) {
+      a.addEventListener('mouseenter', () => show(a));
+      a.addEventListener('focus', () => show(a));
+      a.addEventListener('mouseleave', reset);
+      a.addEventListener('blur', reset);
+    }
+  }
+</script>
+
+<style>
+  .wall {
+    margin: 0 0 2.5rem;
+    text-align: center;
+  }
+  svg {
+    width: 100%;
+    max-height: 70vh;
+    overflow: visible;
+  }
+  .hex {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.15s ease-out;
+    animation: pop 0.4s backwards var(--d);
+  }
+  .hex :global(.rim) {
+    fill: var(--purple);
+    stroke: var(--bg);
+    stroke-width: 0.6;
+    transition: fill 0.15s;
+  }
+  a:hover .hex,
+  a:focus-visible .hex {
+    transform: scale(1.45);
+  }
+  a:hover .hex :global(.rim),
+  a:focus-visible .hex :global(.rim) {
+    fill: #e05d9a;
+  }
+  a:focus {
+    outline: none;
+  }
+  a:focus-visible .hex :global(.rim) {
+    stroke: var(--purple);
+    stroke-width: 1.2;
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hex {
+      animation: none;
+      transition: none;
+    }
+  }
+  figcaption {
+    margin-top: 0.75rem;
+    min-height: 2.2rem;
+    font-family: var(--display);
+    font-weight: 800;
+    color: var(--purple);
+    font-size: 1.15rem;
+  }
+  .count {
+    font-weight: 900;
+    font-size: 1.8rem;
+  }
+</style>

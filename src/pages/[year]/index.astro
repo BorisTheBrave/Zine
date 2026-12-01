@@ -1,0 +1,37 @@
+---
+import Base from '@/layouts/Base.astro';
+import PostGrid from '@/components/PostGrid.astro';
+import { href } from '@/lib/site';
+import * as Posts from '@/lib/posts';
+import { loadZines } from '@/lib/zines';
+
+export async function getStaticPaths() {
+  const posts = await Posts.all();
+  const zines = await loadZines();
+  return [...Map.groupBy(posts, (p) => p.data.year)].map(([year, list]) => ({
+    params: { year: String(year) },
+    props: { year, list, hasZine: zines.has(year) },
+  }));
+}
+const { year, list, hasZine } = Astro.props;
+---
+
+<Base title={String(year)}>
+  <h1 class="section-title heading">
+    {year}
+    {hasZine && (
+      <a class="btn" href={href(`zine/${year}/`)}>
+        Read the {year} zine
+      </a>
+    )}
+  </h1>
+  <PostGrid posts={list} />
+</Base>
+
+<style>
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+</style>

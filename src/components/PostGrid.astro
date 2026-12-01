@@ -1,0 +1,22 @@
+---
+import PostCard from '@/components/PostCard.astro';
+import type { Post } from '@/lib/posts';
+
+interface Props {
+  posts: Post[];
+}
+---
+
+<div class="grid">
+  {Astro.props.posts.map((post) => (
+    <PostCard post={post} />
+  ))}
+</div>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem;
+  }
+</style>

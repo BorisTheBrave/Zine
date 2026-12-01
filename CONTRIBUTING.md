@@ -1,0 +1,92 @@
+# Contributing to the PROCJAM Zine
+
+## Add a post
+
+1. Make a folder at `src/content/posts/<year>/<your-post-slug>/`. Use lowercase words with dashes, for example
+   `src/content/posts/2026/wave-function-collapse-by-hand/`.
+2. Put an `index.md` in it, starting from the template below. Images go in the same folder.
+
+```markdown
+---
+title: Wave Function Collapse, by Hand
+description: One sentence that makes people want to read it.
+date: 2026-11-28
+authors: [Your Name]
+tags: [tutorial, tiles]
+cover: ./cover.png # optional
+coverAlt: What the cover shows
+---
+
+Your article, in Markdown. Images: ![a tiled map](./map.png)
+```
+
+Use Markdown only: raw HTML is shown as plain text rather than rendered.
+
+### Putting it in the zine
+
+Posts appear on the site by default. To ask for one to go in a year's printed zine, add:
+
+```yaml
+zine: 2026
+```
+
+## Your profile
+
+Everyone who writes a post shows up on the [Everyone](https://procjam.github.io/Zine/authors/) page. To use a specific picture and add a bio, create `src/content/authors/<your-name>.yaml`, named to match the name you use in `authors:` (lowercase, dashes for spaces):
+
+```yaml
+name: Your Name
+github: your-github-username # uses your GitHub avatar
+avatar: ./your-name.png # or a square image next to this file; wins over github
+bio: One or two sentences.
+links:
+  - label: Website
+    url: https://example.com
+```
+
+## Playable entries
+
+If your post comes with something that runs in the browser, put it in a `demo/` folder next to `index.md`, with
+`demo/index.html` as the entry page, and add:
+
+```yaml
+demo:
+  height: 480 # optional
+cover: ./poster.png
+```
+
+Demos run offline, in a sandbox:
+
+- **No network.** Your demo can load files from its own folder, but nothing from other sites.
+- **No `eval` or `new Function`.** Code that builds code from strings is blocked.
+- **No access to the rest of the site:** cookies, `localStorage`, popups, forms and navigation are all blocked.
+
+The build adds a security policy to your `index.html` that enforces the network and `eval` rules, so test with
+`npm run dev`: if something works on its own but breaks there, it is probably reaching outside its folder.
+
+## Video
+
+Short loops (a few MB, `.webm` or `.mp4`) can live in your folder:
+
+```yaml
+video:
+  src: ./loop.webm
+  loop: true # autoplay, muted, looping
+cover: ./poster.png
+```
+
+For anything longer, upload it to YouTube or Vimeo:
+
+```yaml
+video:
+  src: youtube:dQw4w9WgXcQ # or vimeo:123456789
+```
+
+## Local Dev
+
+```sh
+npm install
+npm run dev
+npx playwright install chromium
+npm run build && npm run zine:pdf
+```

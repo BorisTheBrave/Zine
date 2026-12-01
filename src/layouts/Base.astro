@@ -1,0 +1,95 @@
+---
+import '@/styles/global.css';
+import Wordmark from '@/components/Wordmark.astro';
+import { SITE_TITLE, SITE_DESCRIPTION, REPO_URL, href } from '@/lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  hero?: boolean;
+}
+const { title, description = SITE_DESCRIPTION, hero = false } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
+const path = Astro.url.pathname;
+const nav = [
+  ['Posts', ''],
+  ['Zine', 'zine/'],
+  ['Everyone', 'authors/'],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={href('rss.xml')} />
+    <link rel="sitemap" href={href('sitemap-index.xml')} />
+  </head>
+  <body>
+    <header class="wrap site-header" class:list={{ hero }}>
+      <Wordmark small={!hero} />
+      <nav>
+        {nav.map(([label, p]) => (
+          <a href={href(p)} aria-current={path === href(p) ? 'page' : undefined}>
+            {label}
+          </a>
+        ))}
+        <a class="btn" href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>
+          Contribute
+        </a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="wrap site-footer">
+      <p>
+        Written by the <a href="https://www.procjam.com/">PROCJAM</a> community.
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+  .site-header.hero {
+    flex-direction: column;
+    align-items: center;
+    padding-top: 2rem;
+  }
+  nav {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    font-size: 0.95rem;
+  }
+  nav a:not(.btn) {
+    color: var(--purple);
+    font-weight: 700;
+  }
+  nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+  .site-footer {
+    margin-top: 4rem;
+    padding-bottom: 3rem;
+    font-size: 0.85rem;
+    color: #5a4a6e;
+  }
+</style>

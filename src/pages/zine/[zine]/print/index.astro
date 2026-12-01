@@ -1,0 +1,104 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import '@/styles/print.css';
+import LiveFigure from '@/components/LiveFigure.astro';
+import { href } from '@/lib/site';
+import { loadZines } from '@/lib/zines';
+import Truchet from '@/components/Truchet.astro';
+import QrCode from '@/components/QrCode.astro';
+
+export async function getStaticPaths() {
+  const zines = await loadZines();
+  return [...zines.values()].map((zine) => ({ params: { zine: String(zine.number) }, props: { zine } }));
+}
+const { zine } = Astro.props;
+const list = zine.articles;
+const homeUrl = new URL(href(), Astro.site).toString();
+
+const articles = await Promise.all(
+  list.map(async (post) => {
+    const url = new URL(post.url, Astro.site).toString();
+    const live = Boolean(post.data.demo || post.data.video);
+    return {
+      post,
+      url,
+      anchor: `a-${post.id.replace(/\W+/g, '-')}`,
+      Content: (await render(post)).Content,
+      live,
+    };
+  }),
+);
+const authors = [...new Set(list.flatMap((p) => p.data.authors))].sort();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{zine.title}</title>
+  </head>
+  <body>
+    <section class="cover">
+      {zine.cover ? (
+        <Image src={zine.cover} alt="" width={1748} />
+      ) : (
+        <Truchet seed={zine.coverSeed} cols={7} rows={10} />
+      )}
+      <div class="masthead">
+        <span class="name">PROCJAM</span>
+        <span class="sub">The Zine · Make Something That Makes Something</span>
+      </div>
+      <div class="zine-no">{zine.number}</div>
+    </section>
+
+    <section class="front">
+      <h2>Inside</h2>
+      <ol class="toc">
+        {articles.map((a) => (
+          <li>
+            <a href={`#${a.anchor}`}>
+              <span class="t">{a.post.data.title}</span>
+              <span class="a">{a.post.data.authors.join(', ')}</span>
+            </a>
+            <span class="p" data-ref={`#${a.anchor}`}></span>
+          </li>
+        ))}
+      </ol>
+      <p class="colophon">
+        Written by {authors.join(', ')}.{zine.editors.length > 0 && ` Edited by ${zine.editors.join(', ')}.`}
+      </p>
+    </section>
+
+    {articles.map(({ post, url, anchor, Content, live }) => (
+      <article id={anchor}>
+        <header>
+          <h1>{post.data.title}</h1>
+          {post.data.description && <p class="dek">{post.data.description}</p>}
+          <p class="byline">{post.data.authors.join(' & ')}</p>
+        </header>
+        {live && <LiveFigure post={post} url={url} />}
+        <div class="body">
+          <Content />
+        </div>
+      </article>
+    ))}
+
+    <section class="back">
+      <p class="tagline">Make something that makes something.</p>
+      <div class="qr">
+        <QrCode text={homeUrl} />
+      </div>
+      <p class="site">{homeUrl}</p>
+    </section>
+
+    <script is:inline>
+      window.PagedConfig = {
+        after: () => {
+          window.__zineReady = true;
+        },
+      };
+    </script>
+    <script is:inline src={href('vendor/paged.polyfill.min.js')}></script>
+  </body>
+</html>

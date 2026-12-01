@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import Truchet from '@/components/Truchet.astro';
+import type { Zine } from '@/lib/zines';
+
+interface Props {
+  zine: Zine;
+}
+const { zine } = Astro.props;
+---
+
+<div class="cover">
+  {zine.cover ? <Image src={zine.cover} alt="" width={560} /> : <Truchet seed={zine.coverSeed} cols={7} rows={10} />}
+  <slot />
+</div>
+
+<style>
+  .cover {
+    position: relative;
+    aspect-ratio: 148 / 210;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgb(68 31 111 / 0.3);
+    transition: translate 0.15s;
+  }
+  .cover :global(svg),
+  .cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>

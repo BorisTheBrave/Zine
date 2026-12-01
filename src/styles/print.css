@@ -1,0 +1,339 @@
+@import '@fontsource-variable/montserrat';
+@import '@fontsource/jetbrains-mono/400.css';
+
+:root {
+  --purple: #441f6f;
+  --purple-soft: #8976af;
+  --panel: #f2d9ff;
+  --display: 'Montserrat Variable', 'Montserrat', sans-serif;
+  --body: 'Montserrat Variable', 'Montserrat', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+@page {
+  size: A5;
+  margin: 16mm 14mm 18mm;
+  @top-left {
+    content: 'PROCJAM ZINE ' string(zine);
+    font: 700 6.5pt var(--display);
+    letter-spacing: 0.08em;
+    color: var(--purple-soft);
+  }
+  @top-right {
+    content: string(article-title);
+    font: 700 6.5pt var(--display);
+    color: var(--purple-soft);
+  }
+  @bottom-center {
+    content: counter(page);
+    font: 800 8pt var(--display);
+    color: var(--purple);
+  }
+}
+@page cover {
+  margin: 0;
+  @top-left {
+    content: none;
+  }
+  @top-right {
+    content: none;
+  }
+  @bottom-center {
+    content: none;
+  }
+}
+@page front {
+  @top-left {
+    content: none;
+  }
+  @top-right {
+    content: none;
+  }
+}
+
+html {
+  font-family: var(--body);
+  font-size: 8.6pt;
+  line-height: 1.5;
+  color: #1d1626;
+}
+body {
+  margin: 0;
+}
+
+.cover {
+  page: cover;
+  break-after: page;
+  position: relative;
+  width: 148mm;
+  height: 209.5mm;
+  overflow: hidden;
+}
+.cover > svg,
+.cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover .masthead {
+  position: absolute;
+  left: 10mm;
+  right: 10mm;
+  top: 12mm;
+  background: var(--panel);
+  color: var(--purple);
+  padding: 4mm 5mm 3mm;
+  font-family: var(--display);
+  font-weight: 900;
+  border-top: 2.4mm solid var(--purple);
+  border-bottom: 1.2mm solid var(--purple);
+}
+.masthead .name {
+  font-size: 46pt;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  display: block;
+}
+.masthead .sub {
+  display: block;
+  font-size: 11pt;
+  border-top: 1mm solid var(--purple);
+  margin-top: 2mm;
+  padding-top: 1.5mm;
+}
+.cover .zine-no {
+  position: absolute;
+  right: 10mm;
+  bottom: 10mm;
+  background: var(--purple);
+  color: var(--panel);
+  font: 900 34pt/1 var(--display);
+  padding: 2mm 4mm;
+  string-set: zine content(text);
+}
+
+.front {
+  page: front;
+  break-after: page;
+}
+.front h2 {
+  font: 900 18pt var(--display);
+  color: var(--purple);
+  margin: 0 0 4mm;
+}
+.toc {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.toc li {
+  display: flex;
+  gap: 2mm;
+  padding: 1.6mm 0;
+  border-bottom: 0.3mm solid #d9c4e6;
+}
+.toc a {
+  color: inherit;
+  text-decoration: none;
+  flex: 1;
+}
+.toc .t {
+  font-weight: 800;
+  color: var(--purple);
+  display: block;
+}
+.toc .a {
+  font-size: 7pt;
+}
+.toc .p::after {
+  content: target-counter(attr(data-ref), page);
+  font-weight: 900;
+  color: var(--purple);
+}
+
+.colophon {
+  margin-top: 8mm;
+  font-size: 7pt;
+  color: #5a4a6e;
+}
+
+article {
+  break-before: page;
+}
+article > header {
+  border-top: 2mm solid var(--purple);
+  padding-top: 3mm;
+  margin-bottom: 5mm;
+}
+article h1 {
+  font: 900 20pt/1.05 var(--display);
+  color: var(--purple);
+  margin: 0 0 2mm;
+  string-set: article-title content(text);
+}
+.dek {
+  font-size: 9.5pt;
+  font-weight: 500;
+  margin: 0 0 2mm;
+}
+.byline {
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: var(--purple-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.body h2,
+.body h3 {
+  font-family: var(--display);
+  color: var(--purple);
+  break-after: avoid;
+  line-height: 1.2;
+}
+.body h2 {
+  font-size: 11.5pt;
+  font-weight: 900;
+  margin: 5mm 0 1.5mm;
+}
+.body h3 {
+  font-size: 9.5pt;
+  font-weight: 800;
+}
+.body p {
+  margin: 0 0 2.2mm;
+  orphans: 2;
+  widows: 2;
+}
+.body img {
+  max-width: 100%;
+  height: auto;
+  break-inside: avoid;
+}
+.body a {
+  color: var(--purple);
+}
+.body pre {
+  font: 6.8pt/1.45 var(--mono);
+  background: var(--purple) !important;
+  color: #f4efff;
+  padding: 3mm;
+  white-space: pre-wrap;
+  break-inside: avoid;
+  border-radius: 1mm;
+}
+.body :not(pre) > code {
+  font: 0.92em var(--mono);
+  background: #efe3f7;
+  padding: 0 0.6mm;
+}
+.body blockquote {
+  margin: 3mm 0;
+  padding-left: 3mm;
+  border-left: 1mm solid var(--purple-soft);
+  font-style: italic;
+}
+
+.live {
+  break-inside: avoid;
+  margin: 0 0 5mm;
+}
+.live .frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 1mm;
+  background: var(--purple);
+}
+.live .frame img,
+.live .frame svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.live figcaption {
+  display: flex;
+  gap: 3mm;
+  align-items: center;
+  background: var(--panel);
+  padding: 2mm 3mm;
+  font-size: 7pt;
+}
+.live .qr {
+  width: 15mm;
+  height: 15mm;
+  flex: none;
+}
+.live .qr svg {
+  width: 100%;
+  height: 100%;
+}
+.live strong {
+  display: block;
+  font: 900 8.5pt var(--display);
+  color: var(--purple);
+}
+.live .url {
+  font-family: var(--mono);
+  font-size: 6pt;
+  word-break: break-all;
+}
+
+.back {
+  break-before: page;
+  page: cover;
+  position: relative;
+  width: 148mm;
+  height: 210mm;
+  background: var(--purple);
+  color: var(--panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--display);
+}
+.back .tagline {
+  font-weight: 900;
+  font-size: 15pt;
+  line-height: 1.15;
+  max-width: 100mm;
+  margin: 0 0 8mm;
+}
+.back .qr {
+  width: 32mm;
+  height: 32mm;
+  background: var(--panel);
+  padding: 2.5mm;
+}
+.back .qr svg {
+  width: 100%;
+  height: 100%;
+}
+.back .site {
+  font-weight: 700;
+  font-size: 8pt;
+  margin-top: 4mm;
+}
+
+@media screen {
+  html {
+    background: #6b5a7d;
+  }
+  .pagedjs_pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8mm;
+    padding: 10mm 0;
+  }
+  .pagedjs_page {
+    background: #fff;
+    box-shadow: 0 4px 20px rgb(0 0 0 / 0.35);
+  }
+}

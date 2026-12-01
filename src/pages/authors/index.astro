@@ -1,0 +1,36 @@
+---
+import Base from '@/layouts/Base.astro';
+import HexWall from '@/components/HexWall.astro';
+import { href } from '@/lib/site';
+import { loadAuthors } from '@/lib/authors';
+
+const authors = await loadAuthors();
+const alphabetical = [...authors].sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<Base title="Everyone">
+  <h1 class="section-title">Everyone</h1>
+  <HexWall authors={authors} />
+  <ul class="panel authors">
+    {alphabetical.map((a) => (
+      <li>
+        <a href={href(`authors/${a.slug}/`)}>{a.name}</a>
+        <span class="meta">
+          {a.posts.length} {a.posts.length === 1 ? 'post' : 'posts'}
+        </span>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .authors {
+    list-style: none;
+    columns: 16rem;
+    margin: 0;
+  }
+  .authors li {
+    break-inside: avoid;
+    padding: 0.2rem 0;
+  }
+</style>

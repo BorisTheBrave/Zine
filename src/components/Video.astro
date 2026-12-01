@@ -1,0 +1,38 @@
+---
+import { YouTube } from '@astro-community/astro-embed-youtube';
+import { Vimeo } from '@astro-community/astro-embed-vimeo';
+
+interface Props {
+  src: string;
+  loop: boolean;
+  poster?: string;
+  title: string;
+}
+const { src, loop, poster, title } = Astro.props;
+const [, provider, id] = src.match(/^(youtube|vimeo):(.+)$/) ?? [];
+---
+
+<figure class="video">
+  {provider === 'youtube' && <YouTube id={id} poster={poster} title={title} />}
+  {provider === 'vimeo' && <Vimeo id={id} poster={poster} title={title} />}
+  {!provider && loop && <video src={src} poster={poster} autoplay muted loop playsinline />}
+  {!provider && !loop && <video src={src} poster={poster} controls preload="metadata" playsinline />}
+</figure>
+
+<style>
+  .video {
+    margin: 0 0 2rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .video :global(lite-youtube),
+  .video :global(lite-vimeo) {
+    max-width: none;
+  }
+  video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--purple);
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+import { createAvatar } from '@dicebear/core';
+import * as shapes from '@dicebear/shapes';
+import { Orientation, defineHex } from 'honeycomb-grid';
+
+interface Props {
+  seed: string;
+  photo?: string;
+}
+const { seed, photo } = Astro.props;
+const clip = `hex-clip-${seed}`;
+
+const BACKGROUNDS = ['f2d9ff', 'e5cde3', 'f4efff', 'ffd6ec'];
+const INKS = ['2b1147', '441f6f', '6b3fa0', '8976af', 'c39be0', 'e05d9a', 'ffb3d9'];
+
+function generatedAvatar(seed: string): string {
+  return createAvatar(shapes, {
+    seed,
+    backgroundColor: BACKGROUNDS,
+    shape1Color: INKS,
+    shape2Color: INKS,
+    shape3Color: INKS,
+  }).toDataUri();
+}
+
+function hexPoints(radius: number): string {
+  const Shape = defineHex({ dimensions: radius, orientation: Orientation.FLAT });
+  return new Shape().corners.map((p) => `${p.x.toFixed(3)},${p.y.toFixed(3)}`).join(' ');
+}
+---
+
+<clipPath id={clip}>
+  <polygon points={hexPoints(5.4)} />
+</clipPath>
+<polygon class="rim" points={hexPoints(6)} />
+<image
+  href={photo ?? generatedAvatar(seed)}
+  x="-5.4"
+  y="-5.4"
+  width="10.8"
+  height="10.8"
+  clip-path={`url(#${clip})`}
+  preserveAspectRatio="xMidYMid slice"
+/>

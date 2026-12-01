@@ -1,0 +1,120 @@
+---
+import Truchet from '@/components/Truchet.astro';
+
+interface Props {
+  src: string;
+  height: number;
+  title: string;
+  poster?: string;
+  seed: string;
+}
+const { src, height, title, poster, seed } = Astro.props;
+---
+
+<figure class="demo" style={`--h:${height}px`}>
+  <div class="stage">
+    <button class="play" type="button" data-play>
+      {poster ? <img src={poster} alt="" /> : <Truchet seed={seed} cols={16} rows={10} />}
+      <span class="label">
+        <span aria-hidden="true">▶</span> Run {title}
+      </span>
+    </button>
+    <template>
+      <iframe
+        src={src}
+        title={title}
+        sandbox="allow-scripts allow-pointer-lock"
+        allow="fullscreen; gamepad; autoplay"
+      ></iframe>
+    </template>
+  </div>
+  <figcaption>
+    <button class="btn" type="button" data-fullscreen>
+      Fullscreen
+    </button>
+  </figcaption>
+</figure>
+
+<script>
+  function start(figure: HTMLElement): HTMLIFrameElement {
+    const existing = figure.querySelector('iframe');
+    if (existing) return existing;
+    const template = figure.querySelector('template')!;
+    const frame = template.content.querySelector('iframe')!.cloneNode() as HTMLIFrameElement;
+    figure.querySelector('[data-play]')!.replaceWith(frame);
+    frame.focus();
+    return frame;
+  }
+
+  for (const figure of document.querySelectorAll<HTMLElement>('.demo')) {
+    figure.querySelector('[data-play]')?.addEventListener('click', () => start(figure));
+    figure.querySelector('[data-fullscreen]')?.addEventListener('click', () => start(figure).requestFullscreen());
+  }
+</script>
+
+<style>
+  .demo {
+    margin: 0 0 2rem;
+    background: var(--purple);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .stage {
+    height: var(--h);
+  }
+  .stage :global(iframe),
+  .play {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .stage :global(iframe) {
+    background: #000;
+  }
+  .play {
+    position: relative;
+    padding: 0;
+    cursor: pointer;
+    background: var(--purple);
+    overflow: hidden;
+  }
+  .play :global(img),
+  .play :global(svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: filter 0.15s;
+  }
+  .play:hover :global(img),
+  .play:hover :global(svg) {
+    filter: brightness(0.85);
+  }
+  .label {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    background: var(--purple);
+    color: var(--purple-pale);
+    border: 3px solid var(--purple-pale);
+    border-radius: 999px;
+    padding: 0.6rem 1.4rem;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .play:focus-visible {
+    outline: 3px solid var(--purple-pale);
+    outline-offset: -6px;
+  }
+  figcaption .btn:focus-visible {
+    outline-color: var(--purple-pale);
+  }
+  figcaption {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.5rem 0.9rem;
+  }
+</style>

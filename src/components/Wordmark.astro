@@ -1,0 +1,61 @@
+---
+import { href } from '@/lib/site';
+interface Props {
+  small?: boolean;
+}
+const { small = false } = Astro.props;
+---
+
+<a class:list={['wordmark', { small }]} href={href()}>
+  <span class="rule"></span>
+  <span class="name">PROCJAM</span>
+  <span class="rule thin"></span>
+  <span class="sub">Zine</span>
+  <span class="rule thin"></span>
+</a>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    color: var(--purple);
+    text-decoration: none;
+    font-family: var(--display);
+  }
+  .name {
+    font-weight: 900;
+    font-size: clamp(3rem, 11vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    padding: 0.15rem 0 0.05rem;
+  }
+  .sub {
+    font-weight: 900;
+    font-size: clamp(1.1rem, 3.4vw, 2.3rem);
+    line-height: 1.2;
+    padding: 0.15rem 0;
+  }
+  .rule {
+    height: 0.6rem;
+    background: var(--purple);
+  }
+  .rule.thin {
+    height: 0.3rem;
+  }
+  .small .name {
+    font-size: 1.6rem;
+    padding: 0.1rem 0 0;
+  }
+  .small .sub {
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    padding: 0;
+  }
+  .small .rule {
+    height: 0.2rem;
+  }
+  .small .rule.thin {
+    height: 0.12rem;
+  }
+</style>
