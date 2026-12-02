@@ -1,0 +1,1940 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oatmeal Spice — seven generators</title>
+    <style>
+      .oatmeal-spice-section {
+        cursor: pointer;
+      }
+
+      .oatmeal-spice-section .cell,
+      .oatmeal-spice-section .cell svg {
+        cursor: pointer;
+      }
+
+      .grid {
+        display: grid;
+        gap: 1rem;
+        width: 100%;
+      }
+
+      .cell {
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(42, 42, 50, 0.1);
+        line-height: 0;
+        aspect-ratio: 1;
+        background: #f4f3f6;
+      }
+
+      .cell-generating {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        font-size: 0.75rem;
+        color: #8a8a98;
+        line-height: 1.2;
+      }
+
+      .cell svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .cell-tooltip {
+        position: fixed;
+        z-index: 1000;
+        max-width: 18rem;
+        padding: 0.45rem 0.65rem;
+        border-radius: 8px;
+        background: #1e1e26;
+        color: #f4f2ee;
+        font-size: 0.8rem;
+        line-height: 1.35;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+        pointer-events: none;
+        white-space: pre-wrap;
+      }
+
+      .cell-tooltip[hidden] {
+        display: none;
+      }
+
+      .oatmeal-spice-section .field-viewport {
+        cursor: grab;
+      }
+
+      .oatmeal-spice-section .field-viewport.is-dragging {
+        cursor: grabbing;
+      }
+
+      .field-viewport {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #f4f3f6;
+        box-shadow: 0 2px 12px rgba(42, 42, 50, 0.1);
+        line-height: 0;
+        touch-action: none;
+        cursor: grab;
+        user-select: none;
+      }
+
+      .field-viewport.is-dragging {
+        cursor: grabbing;
+      }
+
+      .field-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        will-change: transform;
+      }
+
+      .field-canvas svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .field-start-prompt {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: #0f0f1a;
+        color: #c8c8d4;
+        font-size: 0.875rem;
+        text-align: center;
+        line-height: 1.4;
+        cursor: pointer;
+      }
+
+      .field-start-prompt:hover {
+        color: #f4f2ee;
+      }
+
+      .field-progress {
+        position: absolute;
+        inset: auto 1rem 1rem;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        pointer-events: none;
+      }
+
+      .field-progress-track {
+        flex: 1;
+        height: 0.45rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.35);
+        overflow: hidden;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+      }
+
+      .field-progress-bar {
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #98c1d9, #f4d35e);
+        transition: width 0.12s ease-out;
+      }
+
+      .field-progress-label {
+        min-width: 2.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #f4f2ee;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        line-height: 1;
+      }
+    </style>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 12px;
+        color: #f4f2ee;
+        background: #0f0f1a;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      select,
+      button {
+        font: inherit;
+        padding: 7px;
+        border: 1px solid #a99ac4;
+        border-radius: 5px;
+        background: #fff;
+        color: #20142e;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #f4d35e;
+        outline-offset: 3px;
+      }
+      #help {
+        margin: 8px 0;
+        min-height: 2.8em;
+      }
+      main {
+        width: min(100%, 400px);
+        margin: auto;
+      }
+      section[hidden] {
+        display: none;
+      }
+      .cell,
+      .field-viewport {
+        border: 1px solid #4f465d;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <label for="example">Example</label>
+      <select id="example">
+        <option value="spatialBland">1. Baseline</option>
+        <option value="spatialBlandx2">2. Larger shapes</option>
+        <option value="spatialRanges">3. Restricted ranges</option>
+        <option value="spatialDiscrete">4. Discrete choices</option>
+        <option value="spatialSpecials">5. Rare variants</option>
+        <option value="spatialCorrelated">6. Correlation</option>
+        <option value="field">7. Spatial variation</option>
+      </select>
+      <button id="regenerate" type="button">Generate again</button>
+    </header>
+    <p id="help" aria-live="polite"></p>
+    <main>
+      <section id="section-spatial-bland" aria-label="Baseline" hidden></section>
+      <section id="section-spatial-blandx2" aria-label="Larger shapes" hidden></section>
+      <section id="section-spatial-ranges" aria-label="Restricted ranges" hidden></section>
+      <section id="section-spatial-discrete" aria-label="Discrete choices" hidden></section>
+      <section id="section-spatial-specials" aria-label="Rare variants" hidden></section>
+      <section id="section-spatial-correlated" aria-label="Correlation" hidden></section>
+      <section id="section-field" aria-label="Spatial variation" hidden></section>
+    </main>
+    <noscript>Enable JavaScript to play. The article contains static examples of every technique.</noscript>
+    <script>
+      (() => {
+        var __defProp = Object.defineProperty;
+        var __export = (target, all) => {
+          for (var name in all) __defProp(target, name, { get: all[name], enumerable: true });
+        };
+
+        // Original module: shapes/circle.js
+        var circle_exports = {};
+        __export(circle_exports, {
+          drawPath: () => drawPath,
+          renderLocalSvg: () => renderLocalSvg,
+        });
+        function drawPath(ctx, radius) {
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        }
+        function renderLocalSvg(radius, color) {
+          return `<circle cx="0" cy="0" r="${radius}" fill="${color}" />`;
+        }
+
+        // Original module: shapes/moon.js
+        var moon_exports = {};
+        __export(moon_exports, {
+          drawPath: () => drawPath2,
+          renderLocalSvg: () => renderLocalSvg2,
+        });
+        function moonPath(radius) {
+          const outerR = radius;
+          const biteX = radius * 0.52;
+          const biteR = radius * 0.78;
+          const joinX = (outerR * outerR - biteR * biteR + biteX * biteX) / (2 * biteX);
+          const joinY = Math.sqrt(outerR * outerR - joinX * joinX);
+          const p1 = { x: joinX, y: joinY };
+          const p2 = { x: joinX, y: -joinY };
+          return {
+            start: p1,
+            arcs: [
+              { cx: 0, cy: 0, r: outerR, from: p1, to: p2, clockwise: true },
+              { cx: biteX, cy: 0, r: biteR, from: p2, to: p1, clockwise: false },
+            ],
+          };
+        }
+        function drawCircularArc(ctx, arc) {
+          const start = Math.atan2(arc.from.y - arc.cy, arc.from.x - arc.cx);
+          const end = Math.atan2(arc.to.y - arc.cy, arc.to.x - arc.cx);
+          ctx.arc(arc.cx, arc.cy, arc.r, start, end, !arc.clockwise);
+        }
+        function svgCircularArc(arc) {
+          const start = Math.atan2(arc.from.y - arc.cy, arc.from.x - arc.cx);
+          const end = Math.atan2(arc.to.y - arc.cy, arc.to.x - arc.cx);
+          let sweep = end - start;
+          if (arc.clockwise) {
+            while (sweep <= 0) sweep += Math.PI * 2;
+          } else {
+            while (sweep >= 0) sweep -= Math.PI * 2;
+          }
+          const large = Math.abs(sweep) > Math.PI ? 1 : 0;
+          const sweepFlag = arc.clockwise ? 1 : 0;
+          return `A ${arc.r} ${arc.r} 0 ${large} ${sweepFlag} ${arc.to.x} ${arc.to.y}`;
+        }
+        function pathD(radius) {
+          const { start, arcs } = moonPath(radius);
+          return `M ${start.x} ${start.y} ${svgCircularArc(arcs[0])} ${svgCircularArc(arcs[1])} Z`;
+        }
+        function drawPath2(ctx, radius) {
+          const { start, arcs } = moonPath(radius);
+          ctx.beginPath();
+          ctx.moveTo(start.x, start.y);
+          drawCircularArc(ctx, arcs[0]);
+          drawCircularArc(ctx, arcs[1]);
+          ctx.closePath();
+        }
+        function renderLocalSvg2(radius, color) {
+          return `<path fill="${color}" d="${pathD(radius)}" />`;
+        }
+
+        // Original module: shapes/star.js
+        var star_exports = {};
+        __export(star_exports, {
+          drawPath: () => drawPath3,
+          renderLocalSvg: () => renderLocalSvg3,
+        });
+        var INNER_RATIO = 0.45;
+        var POINTS = 5;
+        function points(cx, cy, outerR, innerR, count) {
+          const result = [];
+          const step = Math.PI / count;
+          for (let i = 0; i < count * 2; i += 1) {
+            const r = i % 2 === 0 ? outerR : innerR;
+            const angle = i * step - Math.PI / 2;
+            result.push(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+          }
+          return result;
+        }
+        function drawPath3(ctx, radius) {
+          const star = points(0, 0, radius, radius * INNER_RATIO, POINTS);
+          ctx.beginPath();
+          ctx.moveTo(star[0], star[1]);
+          for (let i = 2; i < star.length; i += 2) {
+            ctx.lineTo(star[i], star[i + 1]);
+          }
+          ctx.closePath();
+        }
+        function renderLocalSvg3(radius, color) {
+          const star = points(0, 0, radius, radius * INNER_RATIO, POINTS);
+          return `<polygon points="${star.join(' ')}" fill="${color}" />`;
+        }
+
+        // Original module: shapes/index.js
+        var SHAPE_MODULES = {
+          circle: circle_exports,
+          moon: moon_exports,
+          star: star_exports,
+        };
+        function drawShapePathLocal(ctx, kind, radius) {
+          SHAPE_MODULES[kind].drawPath(ctx, radius);
+        }
+        function renderShapeLocalSvg(kind, radius, color) {
+          return SHAPE_MODULES[kind].renderLocalSvg(radius, color);
+        }
+        function svgTransform(params) {
+          const degrees = (params.rotation * 180) / Math.PI;
+          return `translate(${params.x} ${params.y}) rotate(${degrees})`;
+        }
+        function fillShape(ctx, params, padding, fillStyle) {
+          ctx.save();
+          ctx.translate(params.x, params.y);
+          ctx.rotate(params.rotation);
+          if (padding > 0) {
+            const scale2 = (params.radius + padding) / params.radius;
+            ctx.scale(scale2, scale2);
+          }
+          ctx.fillStyle = fillStyle;
+          drawShapePathLocal(ctx, params.kind, params.radius);
+          ctx.fill('nonzero');
+          ctx.restore();
+        }
+        function shapeBounds(params, padding) {
+          const extent = params.radius * Math.SQRT2 + padding;
+          return {
+            left: params.x - extent,
+            top: params.y - extent,
+            right: params.x + extent,
+            bottom: params.y + extent,
+          };
+        }
+        function renderShapeSvg(params, color) {
+          const inner = renderShapeLocalSvg(params.kind, params.radius, color);
+          return `<g transform="${svgTransform(params)}">${inner}</g>`;
+        }
+
+        // Original module: pixelCollision.js
+        var ALPHA_THRESHOLD = 16;
+        var RESOLUTION_SCALE = 0.25;
+        var nodeCanvasFactory = null;
+        function createBitmapCanvas(width, height) {
+          if (nodeCanvasFactory) {
+            const canvas = nodeCanvasFactory(width, height);
+            canvas.width = width;
+            canvas.height = height;
+            return canvas;
+          }
+          if (typeof OffscreenCanvas !== 'undefined') {
+            return new OffscreenCanvas(width, height);
+          }
+          if (typeof document !== 'undefined') {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            return canvas;
+          }
+          throw new Error('Pixel collision requires a browser Canvas API (HTMLCanvasElement or OffscreenCanvas).');
+        }
+        function getContext(canvas) {
+          const ctx = canvas.getContext('2d', {
+            willReadFrequently: true,
+            alpha: true,
+          });
+          if (!ctx || !('fill' in ctx)) {
+            throw new Error('Could not create a 2D canvas context for collision detection.');
+          }
+          return ctx;
+        }
+        var PixelCollisionMask = class {
+          constructor(width, height) {
+            this.width = width;
+            this.height = height;
+            const pixelWidth = width * RESOLUTION_SCALE;
+            const pixelHeight = height * RESOLUTION_SCALE;
+            this.maskCanvas = createBitmapCanvas(pixelWidth, pixelHeight);
+            this.maskCtx = getContext(this.maskCanvas);
+            this.maskCtx.scale(RESOLUTION_SCALE, RESOLUTION_SCALE);
+            this.probeCanvas = createBitmapCanvas(pixelWidth, pixelHeight);
+            this.probeCtx = getContext(this.probeCanvas);
+            this.probeCtx.scale(RESOLUTION_SCALE, RESOLUTION_SCALE);
+            this.clear();
+          }
+          clear() {
+            this.maskCtx.clearRect(0, 0, this.width, this.height);
+          }
+          stamp(params, padding) {
+            fillShape(this.maskCtx, params, padding, '#ffffff');
+          }
+          overlaps(params, padding) {
+            const bounds = shapeBounds(params, padding);
+            const left = Math.max(0, Math.floor(bounds.left * RESOLUTION_SCALE));
+            const top = Math.max(0, Math.floor(bounds.top * RESOLUTION_SCALE));
+            const right = Math.min(this.width * RESOLUTION_SCALE, Math.ceil(bounds.right * RESOLUTION_SCALE));
+            const bottom = Math.min(this.height * RESOLUTION_SCALE, Math.ceil(bounds.bottom * RESOLUTION_SCALE));
+            const width = right - left;
+            const height = bottom - top;
+            if (width <= 0 || height <= 0) {
+              return true;
+            }
+            const maskData = this.maskCtx.getImageData(left, top, width, height);
+            this.probeCtx.clearRect(0, 0, this.width, this.height);
+            fillShape(this.probeCtx, params, padding, '#ffffff');
+            const probeData = this.probeCtx.getImageData(left, top, width, height);
+            const maskPixels = maskData.data;
+            const probePixels = probeData.data;
+            for (let i = 3; i < maskPixels.length; i += 4) {
+              if (maskPixels[i] > ALPHA_THRESHOLD && probePixels[i] > ALPHA_THRESHOLD) {
+                return true;
+              }
+            }
+            return false;
+          }
+        };
+        function createPixelCollisionMask(width, height) {
+          return new PixelCollisionMask(width, height);
+        }
+
+        // Original module: generateSvg.js
+        var DEFAULT_PALETTE = ['#f4d35e', '#ee6c4d', '#3d5a80', '#98c1d9', '#e0fbfc', '#ff99c8'];
+        function defaultColor(_ctx) {
+          return DEFAULT_PALETTE[Math.floor(Math.random() * DEFAULT_PALETTE.length)];
+        }
+        function defaultSize(ctx) {
+          return (18 + Math.random() * 37) * (1 - ctx.t * 0.5);
+        }
+        var SHAPE_KINDS = ['circle', 'moon', 'star'];
+        function defaultShape(_ctx) {
+          return SHAPE_KINDS[Math.floor(Math.random() * SHAPE_KINDS.length)];
+        }
+        function defaultPosition(ctx) {
+          const margin = ctx.radius + ctx.padding;
+          return {
+            x: randomInRange(margin, 1 - margin),
+            y: randomInRange(margin, 1 - margin),
+          };
+        }
+        var DEFAULT_MAX_OVERALL_ATTEMPTS = 100;
+        var DEFAULT_SETTINGS = {
+          width: 400,
+          height: 400,
+          maxOverallAttempts: 100,
+          maxRetriesPerShape: 5,
+          padding: 2,
+          backgroundColor: '#0f0f1a',
+          combined: null,
+          color: defaultColor,
+          size: defaultSize,
+          shape: defaultShape,
+          position: defaultPosition,
+          ignoreCollisions: false,
+          invertedColors: false,
+        };
+        function resolveSettings(config = {}) {
+          const { tooltip: _tooltip, combined, color, size, shape, ...rest } = config;
+          if (combined !== void 0) {
+            if (color !== void 0 || size !== void 0 || shape !== void 0) {
+              throw new Error('GenerateSvgConfig: `combined` cannot be set together with `color`, `size`, or `shape`');
+            }
+            return {
+              ...DEFAULT_SETTINGS,
+              ...rest,
+              combined,
+            };
+          }
+          return {
+            ...DEFAULT_SETTINGS,
+            ...rest,
+            combined: null,
+            ...(color !== void 0 ? { color } : {}),
+            ...(size !== void 0 ? { size } : {}),
+            ...(shape !== void 0 ? { shape } : {}),
+          };
+        }
+        function createPlacementSession(config = {}) {
+          const settings = resolveSettings(config);
+          return {
+            settings,
+            mask: settings.ignoreCollisions ? null : createPixelCollisionMask(settings.width, settings.height),
+            minDim: Math.min(settings.width, settings.height),
+            placedCount: 0,
+            overallAttempts: 0,
+          };
+        }
+        function createSvgShell(width, height, backgroundColor, invertedColors) {
+          const scene = `  <rect width="100%" height="100%" fill="${backgroundColor}" />
+  <g id="field-shapes"></g>`;
+          if (!invertedColors) {
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+${scene}
+</svg>`;
+          }
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+  <defs>
+    <filter id="invert-colors" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" />
+    </filter>
+  </defs>
+  <g filter="url(#invert-colors)">
+${scene}
+  </g>
+</svg>`;
+        }
+        async function placeShapeChunk(session, chunkAttempts, options = {}) {
+          const chunkSettings = options.position
+            ? { ...session.settings, position: options.position }
+            : session.settings;
+          const yieldEvery = options.yieldEvery ?? 100;
+          const pendingMarkup = [];
+          const endAttempt = session.overallAttempts + chunkAttempts;
+          while (session.overallAttempts < endAttempt) {
+            session.overallAttempts += 1;
+            const shape = tryPlaceShape(
+              chunkSettings,
+              session.mask,
+              session.minDim,
+              session.placedCount,
+              session.settings.maxOverallAttempts,
+            );
+            if (shape) {
+              session.placedCount += 1;
+              pendingMarkup.push(shape.render());
+            }
+            const chunkProgress = session.overallAttempts - (endAttempt - chunkAttempts);
+            if (chunkProgress % yieldEvery === 0) {
+              if (pendingMarkup.length > 0) {
+                options.onShapes?.(pendingMarkup.splice(0, pendingMarkup.length));
+              }
+              options.onProgress?.(chunkProgress / chunkAttempts);
+              await yieldToBrowser();
+            }
+          }
+          if (pendingMarkup.length > 0) {
+            options.onShapes?.(pendingMarkup);
+          }
+          options.onProgress?.(1);
+        }
+        function generateSvg(config = {}) {
+          const settings = resolveSettings(config);
+          const placed = placeShapes(settings);
+          return buildSvgString(settings, placed);
+        }
+        function placeShapes(settings) {
+          const mask = settings.ignoreCollisions ? null : createPixelCollisionMask(settings.width, settings.height);
+          const minDim = Math.min(settings.width, settings.height);
+          const placed = [];
+          let overallAttempts = 0;
+          while (overallAttempts < settings.maxOverallAttempts) {
+            overallAttempts += 1;
+            const shape = tryPlaceShape(settings, mask, minDim, placed.length, settings.maxOverallAttempts);
+            if (shape) {
+              placed.push(shape);
+            }
+          }
+          return placed;
+        }
+        async function yieldToBrowser() {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 0);
+          });
+        }
+        function tryPlaceShape(settings, mask, minDim, placedCount, maxOverallAttempts) {
+          const t = placedCount / maxOverallAttempts;
+          const normPadding = settings.padding / minDim;
+          for (let attempt = 0; attempt < settings.maxRetriesPerShape; attempt += 1) {
+            const estimateCtx = {
+              t,
+              x: 0.5,
+              y: 0.5,
+              radius: 0,
+              padding: normPadding,
+            };
+            const estimatedRadius = settings.combined
+              ? settings.combined(estimateCtx).size / minDim
+              : settings.size(estimateCtx) / minDim;
+            const normalized = settings.position({
+              t,
+              radius: estimatedRadius,
+              padding: normPadding,
+            });
+            const shapeCtx = {
+              t,
+              x: normalized.x,
+              y: normalized.y,
+              radius: estimatedRadius,
+              padding: normPadding,
+            };
+            let kind;
+            let radius;
+            let color;
+            if (settings.combined) {
+              ({ shape: kind, size: radius, color } = settings.combined(shapeCtx));
+            } else {
+              kind = settings.shape(shapeCtx);
+              radius = settings.size(shapeCtx);
+              color = settings.color({
+                ...shapeCtx,
+                radius: radius / minDim,
+              });
+            }
+            // Empty field regions can choose size zero; do not construct a degenerate crescent.
+            if (!Number.isFinite(radius) || radius <= 0) return null;
+            const position = denormalizePoint(normalized, settings.width, settings.height);
+            const rotation = Math.random() * Math.PI * 2;
+            const candidate = createPlacedShape(kind, position.x, position.y, radius, rotation, color);
+            if (mask?.overlaps(candidate, settings.padding)) {
+              continue;
+            }
+            mask?.stamp(candidate, settings.padding);
+            return candidate;
+          }
+          return null;
+        }
+        function buildSvgString(settings, placed) {
+          const body = placed.map((shape) => shape.render()).join('\n  ');
+          const { width, height, backgroundColor, invertedColors } = settings;
+          const scene = `  <rect width="100%" height="100%" fill="${backgroundColor}" />
+  ${body}`;
+          if (!invertedColors) {
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+${scene}
+</svg>`;
+          }
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+  <defs>
+    <filter id="invert-colors" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" />
+    </filter>
+  </defs>
+  <g filter="url(#invert-colors)">
+${scene}
+  </g>
+</svg>`;
+        }
+        function createPlacedShape(kind, x, y, radius, rotation, color) {
+          const params = { kind, x, y, radius, rotation };
+          return {
+            ...params,
+            color,
+            render() {
+              return renderShapeSvg(params, color);
+            },
+          };
+        }
+        function denormalizePoint(point, width, height) {
+          return { x: point.x * width, y: point.y * height };
+        }
+        function randomInRange(min, max) {
+          return min + Math.random() * (max - min);
+        }
+
+        // Original module: generate.js
+        var GRID = 4;
+        var SPATIAL_ATTEMPT_SCALE = 16;
+        var SHAPE_KINDS2 = ['circle', 'moon', 'star'];
+        var PALETTE = ['#f4d35e', '#ee6c4d', '#98c1d9', '#ff99c8', '#e0fbfc'];
+        var PALETTE_JEWEL = ['#e63946', '#457b9d', '#2a9d8f', '#e9c46a', '#9b5de5'];
+        var PALETTE_SUNSET = ['#ff6b6b', '#ffa07a', '#ffd93d', '#ff8fab', '#fb5607'];
+        var PALETTE_OCEAN = ['#0077b6', '#00b4d8', '#90e0ef', '#48cae4', '#caf0f8'];
+        var PALETTE_FOREST = ['#588157', '#a3b18a', '#dad7cd', '#3a5a40', '#344e41'];
+        var PALETTE_NEON = ['#ff00ff', '#00ffff', '#39ff14', '#ffff00', '#ff1493'];
+        var PALETTE_COSMIC = ['#cdb4db', '#a2d2ff', '#ffc8dd', '#bde0fe', '#7209b7'];
+        var PALETTE_AUTUMN = ['#bc6c25', '#dda15e', '#606c38', '#283618', '#ffe8d6'];
+        var PALETTE_ICE = ['#f0f4f8', '#d9e2ec', '#bcccdc', '#9fb3c8', '#627d98'];
+        var PALETTE_EARTH = ['#cb997e', '#ddbea9', '#a5a58d', '#6b705c', '#b7b7a4'];
+        var PALETTE_BERRY = ['#c9184a', '#ff4d6d', '#ff758f', '#a4133c', '#ffccd5'];
+        function withSpatialAttempts(config) {
+          const attempts = config.maxOverallAttempts ?? DEFAULT_MAX_OVERALL_ATTEMPTS;
+          return {
+            ...config,
+            maxOverallAttempts: attempts * SPATIAL_ATTEMPT_SCALE,
+          };
+        }
+        function pickRandomWeighted(entries) {
+          if (entries.length === 0) {
+            throw new Error('pickRandomWeighted requires at least one entry.');
+          }
+          const total = entries.reduce((sum, [weight]) => sum + weight, 0);
+          if (total <= 0) {
+            throw new Error('pickRandomWeighted weights must sum to a positive number.');
+          }
+          let roll = Math.random() * total;
+          for (const [weight, value] of entries) {
+            roll -= weight;
+            if (roll < 0) {
+              return value;
+            }
+          }
+          return entries[entries.length - 1][1];
+        }
+        function pickRandom(data, weights) {
+          if (data.length === 0) {
+            throw new Error('pickRandom requires at least one item.');
+          }
+          if (weights === void 0) {
+            return data[Math.floor(Math.random() * data.length)];
+          }
+          if (weights.length !== data.length) {
+            throw new Error('pickRandom weights must match data length.');
+          }
+          return pickRandomWeighted(data.map((value, index) => [weights[index], value]));
+        }
+        function randomColor(options = {}) {
+          const h = options.h ?? Math.random() * 360;
+          const s = options.s ?? Math.random() * 100;
+          const l = options.l ?? Math.random() * 50 + 50;
+          return `hsl(${h}, ${s}%, ${l}%)`;
+        }
+        function randomRange(min, max) {
+          return Math.random() * (max - min) + min;
+        }
+        function smoothstep(x) {
+          return x * x * (3 - 2 * x);
+        }
+        function generateConfigBland() {
+          return {
+            maxOverallAttempts: 50,
+            maxRetriesPerShape: 6,
+            backgroundColor: '#0f0f1a',
+            color: () => randomColor(),
+            size: () => 18 + Math.random() * 37,
+            shape: () => pickRandom(SHAPE_KINDS2),
+          };
+        }
+        function scale(config, scaleFactor) {
+          const merged = { ...DEFAULT_SETTINGS, ...config };
+          const maxOverallAttempts = (merged.maxOverallAttempts ?? DEFAULT_MAX_OVERALL_ATTEMPTS) / scaleFactor;
+          if (merged.combined) {
+            const combined = merged.combined;
+            return {
+              ...config,
+              maxOverallAttempts,
+              maxRetriesPerShape: merged.maxRetriesPerShape,
+              combined: (ctx) => {
+                const result = combined(ctx);
+                return { ...result, size: result.size * scaleFactor };
+              },
+            };
+          }
+          return {
+            ...config,
+            maxOverallAttempts,
+            maxRetriesPerShape: merged.maxRetriesPerShape,
+            size: (c) => merged.size(c) * scaleFactor,
+          };
+        }
+        function generateConfigRanges() {
+          let shapeWeights = SHAPE_KINDS2.map(() => Math.pow(Math.random(), 1.5));
+          const shapeWeightsTotal = shapeWeights.reduce((sum, weight) => sum + weight, 0);
+          shapeWeights = shapeWeights.map((weight) => (weight / shapeWeightsTotal) * 100);
+          const shape = () => pickRandom(SHAPE_KINDS2, shapeWeights);
+          const minSize = randomRange(18, 18 + 32);
+          const maxSize = Math.min(minSize + randomRange(0, 20), 18 + 37);
+          const size = () => randomRange(minSize, maxSize);
+          const shapeWeightsTooltip = shapeWeights
+            .map((weight, index) => `  ${SHAPE_KINDS2[index]}: ${Math.round(weight)}%`)
+            .join('\n');
+          const sizeTooltip = `Size: ${minSize.toFixed(0)}\u2013${maxSize.toFixed(0)}`;
+          const minHue = randomRange(0, 360);
+          const maxHue = minHue + randomRange(60, 360);
+          const color = () => randomColor({ h: randomRange(minHue, maxHue) });
+          const colorTooltip = `Color: ${minHue.toFixed(0)}\u2013${maxHue.toFixed(0)}`;
+          return {
+            ...generateConfigBland(),
+            shape,
+            size,
+            color,
+            tooltip: `Shape weights:
+${shapeWeightsTooltip}
+${sizeTooltip}
+${colorTooltip}`,
+          };
+        }
+        function generateConfigDiscrete() {
+          const [palette, color] = pickRandomWeighted([
+            [1, ['pastel', () => pickRandom(PALETTE)]],
+            [1, ['jewel', () => pickRandom(PALETTE_JEWEL)]],
+            [1, ['sunset', () => pickRandom(PALETTE_SUNSET)]],
+            [1, ['ocean', () => pickRandom(PALETTE_OCEAN)]],
+            [1, ['forest', () => pickRandom(PALETTE_FOREST)]],
+            [1, ['neon', () => pickRandom(PALETTE_NEON)]],
+            [1, ['cosmic', () => pickRandom(PALETTE_COSMIC)]],
+            [1, ['autumn', () => pickRandom(PALETTE_AUTUMN)]],
+            [1, ['ice', () => pickRandom(PALETTE_ICE)]],
+            [1, ['earth', () => pickRandom(PALETTE_EARTH)]],
+            [1, ['berry', () => pickRandom(PALETTE_BERRY)]],
+          ]);
+          const [sizeTag, size] = pickRandomWeighted([
+            [1, ['full', () => 18 + Math.random() * 37]],
+            [1, ['normal', () => 28 + Math.random() * 17]],
+            [1, ['tiny', () => 10 + Math.random() * 14]],
+            [1, ['large', () => 18 + 37 - 17 + Math.random() * 17]],
+          ]);
+          const solidShape = pickRandom(SHAPE_KINDS2);
+          const [shapeTag, shape] = pickRandomWeighted([
+            [1, ['all shapes', () => pickRandom(SHAPE_KINDS2)]],
+            [0.3, [`only ${solidShape}`, () => solidShape]],
+          ]);
+          return {
+            color,
+            size,
+            shape,
+            tooltip: `Palette ${palette}, ${sizeTag} size, ${shapeTag}`,
+          };
+        }
+        function generateConfigSpecials(global = true) {
+          const solidColor = pickRandom(PALETTE);
+          const randomHue = Math.random() * 360;
+          const [colorTag, color] = pickRandomWeighted([
+            [1, ['', () => randomColor()]],
+            [0.1, ['rainbow', () => randomColor({ s: 72, l: 58 })]],
+            [0.1, ['two-tone', () => (Math.random() < 0.5 ? 'white' : 'grey')]],
+            [0.1, ['solid-color', () => solidColor]],
+            [0.1, ['monochrome', () => randomColor({ h: randomHue, l: Math.random() * 50 + 25 })]],
+            [0.1, ['fixed-palette', () => pickRandom(PALETTE)]],
+          ]);
+          const [sizeTag, size] = pickRandomWeighted([
+            [1, ['', () => 18 + Math.random() * 37]],
+            [0.1, ['tiny', () => 10 + Math.random() * 14]],
+            [0.1, ['little-large', () => 10 + Math.random() * 5 + (Math.random() < 0.5 ? 0 : 1) * 30]],
+            [0.05, ['giant', () => 80]],
+          ]);
+          const solidShape = pickRandom(SHAPE_KINDS2);
+          const [shapeTag, shape] = pickRandomWeighted([
+            [1, ['', () => pickRandom(SHAPE_KINDS2)]],
+            [0.1, ['solid-shape', () => solidShape]],
+          ]);
+          const [ignoreCollisionsTag, ignoreCollisions] = pickRandomWeighted([
+            [1, ['', false]],
+            [global ? 0.05 : 0, ['no-collision', true]],
+          ]);
+          const [isInvertedTag, isInverted] = pickRandomWeighted([
+            [1, ['', false]],
+            [global ? 0.05 : 0, ['inverted', true]],
+          ]);
+          const [isEmptyTag, isEmpty] = pickRandomWeighted([
+            [1, ['', false]],
+            [0.01, ['empty', true]],
+          ]);
+          const tags =
+            [colorTag, sizeTag, shapeTag, ignoreCollisionsTag, isInvertedTag, isEmptyTag].filter(Boolean).join(' ') ||
+            'none';
+          return {
+            maxOverallAttempts: isEmpty ? 0 : ignoreCollisions ? 5 : 50,
+            maxRetriesPerShape: 6,
+            backgroundColor: '#0f0f1a',
+            color,
+            size: isEmpty ? () => 0 : size,
+            shape,
+            ignoreCollisions,
+            invertedColors: isInverted,
+            tooltip: tags ? `Tags: ${tags}` : void 0,
+          };
+        }
+        function generateConfigBlended() {
+          let a;
+          let b;
+          do {
+            a = generateConfigSpecials(false);
+            b = generateConfigSpecials(false);
+          } while (a.tooltip === b.tooltip);
+          const [aName, bName, mixFunction] = pickRandomWeighted([
+            [1, ['Left', 'Right', (c) => c.x]],
+            [1, ['Top', 'Bottom', (c) => c.y]],
+            [0.3, ['Top Left', 'Bottom Right', (c) => (c.x + c.y) / 2]],
+            [0.3, ['Top Right', 'Bottom Left', (c) => (1 - c.x + c.y) / 2]],
+            [2, ['In', 'Out', (c) => Math.sqrt((c.x - 0.5) * (c.x - 0.5) + (c.y - 0.5) * (c.y - 0.5)) * 2]],
+          ]);
+          function mix(c, left, right) {
+            const isLeft = smoothstep(mixFunction(c)) < Math.random();
+            return isLeft ? left : right;
+          }
+          function mixF(left, right) {
+            return (c) => mix(c, left(c), right(c));
+          }
+          return {
+            maxOverallAttempts: (a.maxOverallAttempts ?? DEFAULT_MAX_OVERALL_ATTEMPTS) * SPATIAL_ATTEMPT_SCALE,
+            color: mixF(a.color, b.color),
+            size: mixF(a.size, b.size),
+            shape: mixF(a.shape, b.shape),
+            tooltip: `${aName} ${a.tooltip}
+${bName} ${b.tooltip}`,
+          };
+        }
+        function generateConfigCorrelated() {
+          const prototypes = [];
+          const reuseChanceShape = 0.95;
+          const reuseChanceSize = 0.5;
+          const reuseChanceColor = 0.8;
+          while (prototypes.length < 3) {
+            const prototype = generateConfigSpecials(false);
+            if (!prototype.tooltip?.includes('none')) {
+              let pShape = prototype.shape || DEFAULT_SETTINGS.shape;
+              let pSize = prototype.size || DEFAULT_SETTINGS.size;
+              let pColor = prototype.color || DEFAULT_SETTINGS.color;
+              const sampleCtx = {
+                t: 0.5,
+                x: 0.5,
+                y: 0.5,
+                radius: 0.1,
+                padding: 0.01,
+              };
+              let pShapeConstant = pShape(sampleCtx);
+              let pSizeConstant = pSize(sampleCtx);
+              let pColorConstant = pColor(sampleCtx);
+              prototypes.push({
+                shape: Math.random() < reuseChanceShape ? () => pShapeConstant : pShape,
+                size: Math.random() < reuseChanceSize ? () => pSizeConstant : pSize,
+                color: Math.random() < reuseChanceColor ? () => pColorConstant : pColor,
+                tooltip: prototype.tooltip,
+              });
+            }
+          }
+          return {
+            combined: (ctx) => {
+              const prototype = pickRandom(prototypes);
+              return {
+                size: prototype.size(ctx),
+                color: prototype.color(ctx),
+                shape: prototype.shape(ctx),
+              };
+            },
+            tooltip: 'Tags: ' + prototypes.map((x) => x.tooltip.replace('Tags: ', '')).join(' / '),
+          };
+        }
+
+        // Original module: fieldCore.js
+        var SPATIAL_SIZE = 720;
+        var FIELD_SCALE = 5;
+        var FIELD_SIZE = SPATIAL_SIZE * FIELD_SCALE;
+        var FIELD_VIEWPORT_SIZE = SPATIAL_SIZE;
+        var FIELD_ANCHOR_ROWS = 4;
+        var FIELD_ANCHOR_COLS = 5;
+        var FIELD_ANCHOR_COUNT = FIELD_ANCHOR_ROWS * FIELD_ANCHOR_COLS;
+        var FIELD_CHUNK_ROWS = 10;
+        var FIELD_CHUNK_COLS = 10;
+        var FIELD_CHUNK_COUNT = FIELD_CHUNK_ROWS * FIELD_CHUNK_COLS;
+        var FIELD_MAX_ATTEMPTS = 50 * SPATIAL_ATTEMPT_SCALE * FIELD_SCALE * FIELD_SCALE;
+        var FIELD_ATTEMPTS_PER_CHUNK = FIELD_MAX_ATTEMPTS / FIELD_CHUNK_COUNT;
+        var FIELD_CHUNK_YIELD_EVERY = 60;
+        var FIELD_CACHE_SVG = 'field/field.svg';
+        var FIELD_CACHE_JSON = 'field/field.json';
+        function createFieldAnchors() {
+          const anchors = [];
+          for (let row = 0; row < FIELD_ANCHOR_ROWS; row += 1) {
+            for (let col = 0; col < FIELD_ANCHOR_COLS; col += 1) {
+              anchors.push({
+                x: (col + Math.random()) / FIELD_ANCHOR_COLS,
+                y: (row + Math.random()) / FIELD_ANCHOR_ROWS,
+                config: generateConfigSpecials(false),
+              });
+            }
+          }
+          return anchors;
+        }
+        function anchorsFromCache(data) {
+          return data.anchors.map((anchor) => ({
+            x: anchor.x,
+            y: anchor.y,
+            config: { tooltip: anchor.tooltip },
+          }));
+        }
+        function distSq(ax, ay, bx, by) {
+          const dx = ax - bx;
+          const dy = ay - by;
+          return dx * dx + dy * dy;
+        }
+        function findNearestAnchor(x, y, anchors) {
+          let nearest = anchors[0];
+          let best = Infinity;
+          for (const anchor of anchors) {
+            const d = distSq(x, y, anchor.x, anchor.y);
+            if (d < best) {
+              nearest = anchor;
+              best = d;
+            }
+          }
+          return nearest;
+        }
+        function findThreeNearest(x, y, anchors) {
+          let first = anchors[0];
+          let second = anchors[1] ?? anchors[0];
+          let third = anchors[2] ?? anchors[1] ?? anchors[0];
+          let best = Infinity;
+          let secondBest = Infinity;
+          let thirdBest = Infinity;
+          for (const anchor of anchors) {
+            const d = distSq(x, y, anchor.x, anchor.y);
+            if (d < best) {
+              third = second;
+              thirdBest = secondBest;
+              second = first;
+              secondBest = best;
+              first = anchor;
+              best = d;
+            } else if (d < secondBest) {
+              third = second;
+              thirdBest = secondBest;
+              second = anchor;
+              secondBest = d;
+            } else if (d < thirdBest) {
+              third = anchor;
+              thirdBest = d;
+            }
+          }
+          return [first, second, third];
+        }
+        function pickBlendedAnchor(x, y, a, b, c) {
+          const da = Math.sqrt(distSq(x, y, a.x, a.y));
+          const db = Math.sqrt(distSq(x, y, b.x, b.y));
+          const dc = Math.sqrt(distSq(x, y, c.x, c.y));
+          const wa = 1 / (da + 1e-4) ** 2;
+          const wb = 1 / (db + 1e-4) ** 2;
+          const wc = 1 / (dc + 1e-4) ** 2;
+          const total = wa + wb + wc;
+          const sa = smoothstep(wa / total);
+          const sb = smoothstep(wb / total);
+          const sc = smoothstep(wc / total);
+          const sum = sa + sb + sc;
+          const r = Math.random() * sum;
+          if (r < sa) {
+            return a;
+          }
+          if (r < sa + sb) {
+            return b;
+          }
+          return c;
+        }
+        function combinedFromAnchors(ctx, anchors) {
+          const [a, b, c] = findThreeNearest(ctx.x, ctx.y, anchors);
+          const anchor = pickBlendedAnchor(ctx.x, ctx.y, a, b, c);
+          const config = anchor.config;
+          const size = (config.size ?? (() => 20))(ctx);
+          return {
+            shape: (config.shape ?? (() => 'circle'))(ctx),
+            size,
+            color: (config.color ?? (() => '#fff'))({
+              ...ctx,
+              radius: size / FIELD_SIZE,
+            }),
+          };
+        }
+        function buildFieldConfig(anchors) {
+          return {
+            width: FIELD_SIZE,
+            height: FIELD_SIZE,
+            maxOverallAttempts: FIELD_MAX_ATTEMPTS,
+            maxRetriesPerShape: 6,
+            backgroundColor: '#0f0f1a',
+            combined: (ctx) => combinedFromAnchors(ctx, anchors),
+          };
+        }
+        function randomInRange2(min, max) {
+          return min + Math.random() * (max - min);
+        }
+        function positionInChunk(row, col) {
+          const xMin = col / FIELD_CHUNK_COLS;
+          const xMax = (col + 1) / FIELD_CHUNK_COLS;
+          const yMin = row / FIELD_CHUNK_ROWS;
+          const yMax = (row + 1) / FIELD_CHUNK_ROWS;
+          return (ctx) => {
+            const margin = ctx.radius + ctx.padding;
+            return {
+              x: randomInRange2(Math.max(margin, xMin + margin * 0.25), Math.min(1 - margin, xMax - margin * 0.25)),
+              y: randomInRange2(Math.max(margin, yMin + margin * 0.25), Math.min(1 - margin, yMax - margin * 0.25)),
+            };
+          };
+        }
+        function getChunkOrder(panX, panY, zoom, viewW, viewH) {
+          const centerX = (panX + viewW / 2) / zoom / FIELD_SIZE;
+          const centerY = (panY + viewH / 2) / zoom / FIELD_SIZE;
+          const chunks = [];
+          for (let row = 0; row < FIELD_CHUNK_ROWS; row += 1) {
+            for (let col = 0; col < FIELD_CHUNK_COLS; col += 1) {
+              const cx = (col + 0.5) / FIELD_CHUNK_COLS;
+              const cy = (row + 0.5) / FIELD_CHUNK_ROWS;
+              const dist = (cx - centerX) ** 2 + (cy - centerY) ** 2;
+              chunks.push([row, col, dist]);
+            }
+          }
+          chunks.sort((a, b) => a[2] - b[2]);
+          return chunks.map(([row, col]) => [row, col]);
+        }
+        async function generateFieldSvg(anchors, options = {}) {
+          const markup = [];
+          const session = createPlacementSession(buildFieldConfig(anchors));
+          const chunkOrder = options.chunkOrder ?? getChunkOrder(0, 0, 1, FIELD_VIEWPORT_SIZE, FIELD_VIEWPORT_SIZE);
+          const yieldEvery = options.yieldEvery ?? FIELD_CHUNK_YIELD_EVERY;
+          for (let chunkIndex = 0; chunkIndex < chunkOrder.length; chunkIndex += 1) {
+            const [row, col] = chunkOrder[chunkIndex];
+            await placeShapeChunk(session, FIELD_ATTEMPTS_PER_CHUNK, {
+              position: positionInChunk(row, col),
+              yieldEvery,
+              onShapes: (batch) => {
+                markup.push(...batch);
+                options.onShapes?.(batch);
+              },
+              onProgress: (chunkProgress) => {
+                options.onProgress?.((chunkIndex + chunkProgress) / FIELD_CHUNK_COUNT);
+              },
+            });
+          }
+          const shell = createSvgShell(FIELD_SIZE, FIELD_SIZE, '#0f0f1a', false);
+          if (markup.length === 0) {
+            return shell;
+          }
+          const shapesHtml = `
+  ${markup.join('\n  ')}`;
+          return shell.replace(
+            '<g id="field-shapes"></g>',
+            `<g id="field-shapes">${shapesHtml}
+  </g>`,
+          );
+        }
+
+        // Original module: infiniteField.js
+        function fieldAssetUrl(base, path) {
+          if (!base) {
+            return path;
+          }
+          return `${base.replace(/\/?$/, '/')}${path.replace(/^\//, '')}`;
+        }
+        var DRAG_THRESHOLD = 6;
+        var MAX_ZOOM = 3;
+        var WHEEL_ZOOM_INTENSITY = 1e-3;
+        function getSharedTooltip() {
+          return document.querySelector('.cell-tooltip');
+        }
+        function showFieldTooltip(clientX, clientY, text) {
+          const tooltipEl2 = getSharedTooltip();
+          if (!tooltipEl2) {
+            return;
+          }
+          if (!text) {
+            tooltipEl2.hidden = true;
+            return;
+          }
+          tooltipEl2.textContent = text;
+          tooltipEl2.style.left = `${clientX + 14}px`;
+          tooltipEl2.style.top = `${clientY + 14}px`;
+          tooltipEl2.hidden = false;
+        }
+        function hideFieldTooltip() {
+          const tooltipEl2 = getSharedTooltip();
+          if (tooltipEl2) {
+            tooltipEl2.hidden = true;
+          }
+        }
+        function createFieldProgress(viewport) {
+          const overlay = document.createElement('div');
+          overlay.className = 'field-progress';
+          overlay.innerHTML = `
+    <div class="field-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="field-progress-bar"></div>
+    </div>
+    <span class="field-progress-label">0%</span>
+  `;
+          viewport.appendChild(overlay);
+          const track = overlay.querySelector('.field-progress-track');
+          const bar = overlay.querySelector('.field-progress-bar');
+          const label = overlay.querySelector('.field-progress-label');
+          return {
+            update(progress) {
+              const pct = Math.min(100, Math.round(progress * 100));
+              bar.style.width = `${pct}%`;
+              label.textContent = `${pct}%`;
+              track.setAttribute('aria-valuenow', String(pct));
+            },
+            hide() {
+              overlay.remove();
+            },
+          };
+        }
+        function appendShapes(shapesRoot, markup) {
+          if (markup.length === 0) {
+            return;
+          }
+          shapesRoot.insertAdjacentHTML(
+            'beforeend',
+            `
+  ${markup.join('\n  ')}`,
+          );
+        }
+        function setupInfiniteFieldSection(section, options = {}) {
+          const fieldSvgUrl = fieldAssetUrl(options.fieldAssetsBase, FIELD_CACHE_SVG);
+          const fieldJsonUrl = fieldAssetUrl(options.fieldAssetsBase, FIELD_CACHE_JSON);
+          section.classList.add('oatmeal-spice-section');
+          const viewport = document.createElement('div');
+          viewport.className = 'field-viewport';
+          viewport.setAttribute('aria-label', 'Infinite field viewport');
+          const canvas = document.createElement('div');
+          canvas.className = 'field-canvas';
+          canvas.style.width = `${FIELD_SIZE}px`;
+          canvas.style.height = `${FIELD_SIZE}px`;
+          viewport.appendChild(canvas);
+          section.appendChild(viewport);
+          let anchors = [];
+          let hasStarted = false;
+          let panX = 0;
+          let panY = 0;
+          let zoom = 1;
+          let isDragging = false;
+          let isPinching = false;
+          let dragMoved = false;
+          let dragPanOriginX = 0;
+          let dragPanOriginY = 0;
+          let dragStartClientX = 0;
+          let dragStartClientY = 0;
+          let pinchStartDistance = 0;
+          let pinchStartZoom = 1;
+          let pinchContentX = 0;
+          let pinchContentY = 0;
+          let isGenerating = false;
+          let generationEpoch = 0;
+          let progress = null;
+          let fieldHovered = false;
+          let lastFieldMouseX = 0;
+          let lastFieldMouseY = 0;
+          canvas.style.transformOrigin = '0 0';
+          function minZoom() {
+            const viewW = viewport.clientWidth || FIELD_VIEWPORT_SIZE;
+            const viewH = viewport.clientHeight || FIELD_VIEWPORT_SIZE;
+            return Math.min(viewW / FIELD_SIZE, viewH / FIELD_SIZE);
+          }
+          function maxPanX() {
+            return Math.max(0, FIELD_SIZE * zoom - viewport.clientWidth);
+          }
+          function maxPanY() {
+            return Math.max(0, FIELD_SIZE * zoom - viewport.clientHeight);
+          }
+          function applyTransform() {
+            canvas.style.transform = `translate(${-panX}px, ${-panY}px) scale(${zoom})`;
+          }
+          function clampPan() {
+            const contentW = FIELD_SIZE * zoom;
+            const contentH = FIELD_SIZE * zoom;
+            const viewW = viewport.clientWidth;
+            const viewH = viewport.clientHeight;
+            if (contentW <= viewW) {
+              panX = (contentW - viewW) / 2;
+            } else {
+              panX = Math.max(0, Math.min(maxPanX(), panX));
+            }
+            if (contentH <= viewH) {
+              panY = (contentH - viewH) / 2;
+            } else {
+              panY = Math.max(0, Math.min(maxPanY(), panY));
+            }
+          }
+          function clampZoom(value) {
+            return Math.max(minZoom(), Math.min(MAX_ZOOM, value));
+          }
+          function resetView() {
+            zoom = minZoom();
+            panX = 0;
+            panY = 0;
+            clampPan();
+            applyTransform();
+          }
+          function viewportToFieldNorm(viewportX, viewportY) {
+            return {
+              x: (panX + viewportX) / zoom / FIELD_SIZE,
+              y: (panY + viewportY) / zoom / FIELD_SIZE,
+            };
+          }
+          function isInsideFieldContent(viewportX, viewportY) {
+            const contentW = FIELD_SIZE * zoom;
+            const contentH = FIELD_SIZE * zoom;
+            const left = -panX;
+            const top = -panY;
+            return viewportX >= left && viewportY >= top && viewportX <= left + contentW && viewportY <= top + contentH;
+          }
+          function updateFieldTooltipFromViewport(viewportX, viewportY, clientX, clientY) {
+            if (!hasStarted || isDragging || isPinching || anchors.length === 0) {
+              hideFieldTooltip();
+              return;
+            }
+            if (!isInsideFieldContent(viewportX, viewportY)) {
+              hideFieldTooltip();
+              return;
+            }
+            const rect = viewport.getBoundingClientRect();
+            const norm = viewportToFieldNorm(viewportX, viewportY);
+            const anchor = findNearestAnchor(norm.x, norm.y, anchors);
+            showFieldTooltip(clientX ?? rect.left + viewportX, clientY ?? rect.top + viewportY, anchor.config.tooltip);
+          }
+          function refreshFieldTooltipIfHovered() {
+            if (!fieldHovered || !hasStarted) {
+              return;
+            }
+            const rect = viewport.getBoundingClientRect();
+            const viewportX = lastFieldMouseX - rect.left;
+            const viewportY = lastFieldMouseY - rect.top;
+            if (
+              viewportX < 0 ||
+              viewportY < 0 ||
+              viewportX > rect.width ||
+              viewportY > rect.height ||
+              !isInsideFieldContent(viewportX, viewportY)
+            ) {
+              hideFieldTooltip();
+              return;
+            }
+            updateFieldTooltipFromViewport(viewportX, viewportY, lastFieldMouseX, lastFieldMouseY);
+          }
+          function updateFieldTooltip(event) {
+            lastFieldMouseX = event.clientX;
+            lastFieldMouseY = event.clientY;
+            const rect = viewport.getBoundingClientRect();
+            const viewportX = event.clientX - rect.left;
+            const viewportY = event.clientY - rect.top;
+            if (
+              viewportX < 0 ||
+              viewportY < 0 ||
+              viewportX > rect.width ||
+              viewportY > rect.height ||
+              !isInsideFieldContent(viewportX, viewportY)
+            ) {
+              hideFieldTooltip();
+              return;
+            }
+            updateFieldTooltipFromViewport(viewportX, viewportY, event.clientX, event.clientY);
+          }
+          function zoomAt(viewportX, viewportY, nextZoom) {
+            const contentX = (panX + viewportX) / zoom;
+            const contentY = (panY + viewportY) / zoom;
+            zoom = clampZoom(nextZoom);
+            panX = contentX * zoom - viewportX;
+            panY = contentY * zoom - viewportY;
+            clampPan();
+            applyTransform();
+            updateFieldTooltipFromViewport(viewportX, viewportY);
+          }
+          function touchDistance(touches) {
+            const dx = touches[0].clientX - touches[1].clientX;
+            const dy = touches[0].clientY - touches[1].clientY;
+            return Math.hypot(dx, dy);
+          }
+          function touchCenterInViewport(touches) {
+            const rect = viewport.getBoundingClientRect();
+            return [
+              (touches[0].clientX + touches[1].clientX) / 2 - rect.left,
+              (touches[0].clientY + touches[1].clientY) / 2 - rect.top,
+            ];
+          }
+          function beginPinch(touches) {
+            hideFieldTooltip();
+            endDrag();
+            isPinching = true;
+            pinchStartDistance = touchDistance(touches);
+            pinchStartZoom = zoom;
+            const [centerX, centerY] = touchCenterInViewport(touches);
+            pinchContentX = (panX + centerX) / zoom;
+            pinchContentY = (panY + centerY) / zoom;
+          }
+          function movePinch(touches) {
+            if (!isPinching || touches.length !== 2 || pinchStartDistance === 0) {
+              return;
+            }
+            const [centerX, centerY] = touchCenterInViewport(touches);
+            const nextZoom = pinchStartZoom * (touchDistance(touches) / pinchStartDistance);
+            zoom = clampZoom(nextZoom);
+            panX = pinchContentX * zoom - centerX;
+            panY = pinchContentY * zoom - centerY;
+            clampPan();
+            applyTransform();
+          }
+          function endPinch() {
+            isPinching = false;
+            pinchStartDistance = 0;
+          }
+          function beginDrag(clientX, clientY) {
+            hideFieldTooltip();
+            isDragging = true;
+            dragMoved = false;
+            dragPanOriginX = panX;
+            dragPanOriginY = panY;
+            dragStartClientX = clientX;
+            dragStartClientY = clientY;
+            viewport.classList.add('is-dragging');
+          }
+          function moveDrag(clientX, clientY) {
+            if (!isDragging) {
+              return;
+            }
+            const deltaX = clientX - dragStartClientX;
+            const deltaY = clientY - dragStartClientY;
+            if (!dragMoved && Math.hypot(deltaX, deltaY) >= DRAG_THRESHOLD) {
+              dragMoved = true;
+            }
+            panX = dragPanOriginX - deltaX;
+            panY = dragPanOriginY - deltaY;
+            clampPan();
+            applyTransform();
+          }
+          function endDrag() {
+            if (!isDragging) {
+              return;
+            }
+            isDragging = false;
+            viewport.classList.remove('is-dragging');
+            refreshFieldTooltipIfHovered();
+          }
+          async function generateField(epoch) {
+            if (isGenerating) {
+              return;
+            }
+            isGenerating = true;
+            await new Promise((resolve) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            });
+            if (epoch !== generationEpoch) {
+              isGenerating = false;
+              return;
+            }
+            canvas.innerHTML = createSvgShell(FIELD_SIZE, FIELD_SIZE, '#0f0f1a', false);
+            const shapesRoot = canvas.querySelector('#field-shapes');
+            if (!shapesRoot) {
+              isGenerating = false;
+              return;
+            }
+            progress = createFieldProgress(viewport);
+            progress.update(0);
+            const chunkOrder = getChunkOrder(panX, panY, zoom, viewport.clientWidth, viewport.clientHeight);
+            try {
+              await generateFieldSvg(anchors, {
+                chunkOrder,
+                yieldEvery: FIELD_CHUNK_YIELD_EVERY,
+                onShapes: (markup) => appendShapes(shapesRoot, markup),
+                onProgress: (overall) => progress?.update(overall),
+              });
+              progress?.update(1);
+            } finally {
+              progress?.hide();
+              progress = null;
+              isGenerating = false;
+              clampPan();
+              applyTransform();
+              refreshFieldTooltipIfHovered();
+            }
+          }
+          function showStartPrompt() {
+            const prompt = document.createElement('div');
+            prompt.className = 'field-start-prompt';
+            prompt.textContent = 'Click or tap to generate';
+            prompt.addEventListener('click', (event) => {
+              event.stopPropagation();
+              startField();
+            });
+            prompt.addEventListener(
+              'touchend',
+              (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                startField();
+              },
+              { passive: false },
+            );
+            viewport.appendChild(prompt);
+          }
+          function applyCachedField(svg, data) {
+            anchors = anchorsFromCache(data);
+            canvas.innerHTML = svg;
+            hasStarted = true;
+            resetView();
+          }
+          async function loadCachedField() {
+            return false;
+          }
+          function startField() {
+            if (hasStarted || isGenerating) {
+              return;
+            }
+            hasStarted = true;
+            viewport.querySelector('.field-start-prompt')?.remove();
+            resetView();
+            anchors = createFieldAnchors();
+            void generateField(generationEpoch);
+          }
+          function regenerateField() {
+            if (isGenerating) {
+              return;
+            }
+            hideFieldTooltip();
+            generationEpoch += 1;
+            resetView();
+            anchors = createFieldAnchors();
+            hasStarted = true;
+            viewport.querySelector('.field-start-prompt')?.remove();
+            void generateField(generationEpoch);
+          }
+          viewport.addEventListener(
+            'wheel',
+            (event) => {
+              if (!hasStarted) {
+                return;
+              }
+              event.preventDefault();
+              const rect = viewport.getBoundingClientRect();
+              const viewportX = event.clientX - rect.left;
+              const viewportY = event.clientY - rect.top;
+              const factor = Math.exp(-event.deltaY * WHEEL_ZOOM_INTENSITY);
+              zoomAt(viewportX, viewportY, zoom * factor);
+            },
+            { passive: false },
+          );
+          viewport.addEventListener('mousedown', (event) => {
+            if (event.button !== 0 || !hasStarted) {
+              return;
+            }
+            beginDrag(event.clientX, event.clientY);
+            event.preventDefault();
+          });
+          window.addEventListener('mousemove', (event) => {
+            if (isDragging) {
+              moveDrag(event.clientX, event.clientY);
+              return;
+            }
+            if (fieldHovered) {
+              updateFieldTooltip(event);
+            }
+          });
+          viewport.addEventListener('mouseenter', () => {
+            fieldHovered = true;
+          });
+          viewport.addEventListener('mouseleave', () => {
+            fieldHovered = false;
+            hideFieldTooltip();
+          });
+          viewport.addEventListener('mousemove', updateFieldTooltip);
+          window.addEventListener('mouseup', () => {
+            endDrag();
+          });
+          viewport.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (!hasStarted || isGenerating || dragMoved) {
+              return;
+            }
+            regenerateField();
+          });
+          viewport.addEventListener(
+            'touchstart',
+            (event) => {
+              if (!hasStarted) {
+                return;
+              }
+              if (event.touches.length === 2) {
+                beginPinch(event.touches);
+                return;
+              }
+              if (event.touches.length === 1) {
+                const touch = event.touches[0];
+                beginDrag(touch.clientX, touch.clientY);
+              }
+            },
+            { passive: true },
+          );
+          viewport.addEventListener(
+            'touchmove',
+            (event) => {
+              if (!hasStarted) {
+                return;
+              }
+              if (isPinching && event.touches.length === 2) {
+                movePinch(event.touches);
+                event.preventDefault();
+                return;
+              }
+              if (!isDragging || event.touches.length !== 1) {
+                return;
+              }
+              const touch = event.touches[0];
+              moveDrag(touch.clientX, touch.clientY);
+              event.preventDefault();
+            },
+            { passive: false },
+          );
+          function endTouchDrag(event) {
+            if (event.touches.length === 2) {
+              beginPinch(event.touches);
+              return;
+            }
+            if (event.touches.length < 2) {
+              endPinch();
+            }
+            if (event.touches.length === 0) {
+              if (dragMoved) {
+                event.preventDefault();
+              }
+              endDrag();
+            }
+          }
+          viewport.addEventListener('touchend', endTouchDrag, { passive: false });
+          viewport.addEventListener('touchcancel', endTouchDrag, { passive: false });
+          section.addEventListener('click', (event) => {
+            if (event.target.closest('.field-viewport')) {
+              return;
+            }
+            regenerateField();
+          });
+          const resizeObserver = new ResizeObserver(() => {
+            zoom = clampZoom(zoom);
+            clampPan();
+            applyTransform();
+            refreshFieldTooltipIfHovered();
+          });
+          resizeObserver.observe(viewport);
+          void loadCachedField().then((loaded) => {
+            if (!loaded) {
+              showStartPrompt();
+            }
+          });
+        }
+
+        // Original module: mountDemo.js
+        var CELL_SIZE = 180;
+        var DEMO_SECTION_IDS = {
+          bland: 'section-bland',
+          ranges: 'section-ranges',
+          specials: 'section-specials',
+          spatialBland: 'section-spatial-bland',
+          spatialBlandx2: 'section-spatial-blandx2',
+          spatialRanges: 'section-spatial-ranges',
+          spatialSpecials: 'section-spatial-specials',
+          spatialDiscrete: 'section-spatial-discrete',
+          spatialBlended: 'section-spatial-blended',
+          spatialCorrelated: 'section-spatial-correlated',
+          field: 'section-field',
+        };
+        var BASE_CONFIG = {
+          width: CELL_SIZE,
+          height: CELL_SIZE,
+          padding: 2,
+        };
+        var DEFAULT_SECTION_OPTIONS = {
+          rows: GRID,
+          columns: GRID,
+          cellSize: CELL_SIZE,
+        };
+        var SPATIAL_SECTION_OPTIONS = {
+          rows: 1,
+          columns: 1,
+          cellSize: CELL_SIZE * GRID,
+        };
+        var tooltipDocument = null;
+        var tooltipEl = null;
+        var cellTooltipControllers = /* @__PURE__ */ new WeakMap();
+        var lastMouseX = 0;
+        var lastMouseY = 0;
+        function ensureDemoTooltips(doc) {
+          if (tooltipDocument === doc && tooltipEl) {
+            return;
+          }
+          tooltipDocument = doc;
+          tooltipEl = doc.createElement('div');
+          tooltipEl.className = 'cell-tooltip';
+          tooltipEl.hidden = true;
+          doc.body.appendChild(tooltipEl);
+          doc.addEventListener('mousemove', (event) => {
+            lastMouseX = event.clientX;
+            lastMouseY = event.clientY;
+          });
+        }
+        function positionTooltipAt(clientX, clientY) {
+          if (!tooltipEl) {
+            return;
+          }
+          tooltipEl.style.left = `${clientX + 14}px`;
+          tooltipEl.style.top = `${clientY + 14}px`;
+        }
+        function positionTooltip(event) {
+          positionTooltipAt(event.clientX, event.clientY);
+        }
+        function refreshTooltipIfHovered(cell, text) {
+          if (!cell.matches(':hover')) {
+            return;
+          }
+          if (!text) {
+            if (tooltipEl) {
+              tooltipEl.hidden = true;
+            }
+            return;
+          }
+          if (!tooltipEl) {
+            return;
+          }
+          tooltipEl.textContent = text;
+          tooltipEl.hidden = false;
+          positionTooltipAt(lastMouseX, lastMouseY);
+        }
+        function applyCellTooltip(cell, text) {
+          cellTooltipControllers.get(cell)?.abort();
+          cell.removeAttribute('title');
+          if (!text) {
+            cellTooltipControllers.delete(cell);
+            refreshTooltipIfHovered(cell, void 0);
+            return;
+          }
+          const controller = new AbortController();
+          cellTooltipControllers.set(cell, controller);
+          const { signal } = controller;
+          cell.addEventListener(
+            'mouseenter',
+            (event) => {
+              if (!tooltipEl) {
+                return;
+              }
+              tooltipEl.textContent = text;
+              tooltipEl.hidden = false;
+              positionTooltip(event);
+            },
+            { signal },
+          );
+          cell.addEventListener('mousemove', positionTooltip, { signal });
+          cell.addEventListener(
+            'mouseleave',
+            () => {
+              if (tooltipEl) {
+                tooltipEl.hidden = true;
+              }
+            },
+            { signal },
+          );
+          refreshTooltipIfHovered(cell, text);
+        }
+        function showGenerating(cell) {
+          cell.innerHTML = '<span class="cell-generating">generating...</span>';
+          applyCellTooltip(cell, void 0);
+        }
+        function waitForPaint() {
+          return new Promise((resolve) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          });
+        }
+        function buildGrid(container, rows, columns) {
+          const grid = document.createElement('div');
+          grid.className = 'grid';
+          grid.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+          const cells = [];
+          for (let row = 0; row < rows; row += 1) {
+            for (let col = 0; col < columns; col += 1) {
+              const cell = document.createElement('div');
+              cell.className = 'cell';
+              cell.setAttribute('aria-label', `Output row ${row + 1} column ${col + 1}`);
+              showGenerating(cell);
+              grid.appendChild(cell);
+              cells.push(cell);
+            }
+          }
+          container.appendChild(grid);
+          return cells;
+        }
+        async function renderSection(cells, configFactory, isFirstPaint, rows, columns, cellSize) {
+          if (isFirstPaint) {
+            await waitForPaint();
+          }
+          for (let row = 0; row < rows; row += 1) {
+            for (let col = 0; col < columns; col += 1) {
+              const cell = cells[row * columns + col];
+              const config = {
+                ...BASE_CONFIG,
+                width: cellSize,
+                height: cellSize,
+                ...configFactory(row, col),
+              };
+              const { tooltip, ...svgConfig } = config;
+              cell.innerHTML = generateSvg(svgConfig);
+              applyCellTooltip(cell, tooltip);
+            }
+          }
+        }
+        function setupSection(section, configFactory, options = {}) {
+          ensureDemoTooltips(section.ownerDocument);
+          section.classList.add('oatmeal-spice-section');
+          const { rows, columns, cellSize } = {
+            ...DEFAULT_SECTION_OPTIONS,
+            ...options,
+          };
+          const cells = buildGrid(section, rows, columns);
+          let hasRendered = false;
+          const render = () => {
+            const isFirstPaint = !hasRendered;
+            void renderSection(cells, configFactory, isFirstPaint, rows, columns, cellSize);
+            hasRendered = true;
+          };
+          section.addEventListener('click', render);
+          const observer = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting && !hasRendered) {
+                  render();
+                }
+              }
+            },
+            { rootMargin: '100px' },
+          );
+          observer.observe(section);
+        }
+        function resolveSections(options) {
+          return options?.sections ?? Object.keys(DEMO_SECTION_IDS);
+        }
+        function getSection(doc, key) {
+          return doc.getElementById(DEMO_SECTION_IDS[key]);
+        }
+        function mountDemo(options = {}) {
+          const doc = options.document ?? document;
+          ensureDemoTooltips(doc);
+          const fieldOptions =
+            options.fieldAssetsBase !== void 0 ? { fieldAssetsBase: options.fieldAssetsBase } : void 0;
+          for (const key of resolveSections(options)) {
+            const el = getSection(doc, key);
+            if (!el) {
+              continue;
+            }
+            switch (key) {
+              case 'bland':
+                setupSection(el, () => generateConfigBland());
+                break;
+              case 'ranges':
+                setupSection(el, () => generateConfigRanges());
+                break;
+              case 'specials':
+                setupSection(el, () => generateConfigSpecials());
+                break;
+              case 'spatialBland':
+                setupSection(el, () => withSpatialAttempts(generateConfigBland()), SPATIAL_SECTION_OPTIONS);
+                break;
+              case 'spatialBlandx2':
+                setupSection(el, () => withSpatialAttempts(scale(generateConfigBland(), 3)), SPATIAL_SECTION_OPTIONS);
+                break;
+              case 'spatialRanges':
+                setupSection(el, () => withSpatialAttempts(generateConfigRanges()), SPATIAL_SECTION_OPTIONS);
+                break;
+              case 'spatialSpecials':
+                setupSection(el, () => withSpatialAttempts(generateConfigSpecials()), SPATIAL_SECTION_OPTIONS);
+                break;
+              case 'spatialDiscrete':
+                setupSection(el, () => withSpatialAttempts(generateConfigDiscrete()), SPATIAL_SECTION_OPTIONS);
+                break;
+              case 'spatialBlended':
+                setupSection(el, () => generateConfigBlended(), SPATIAL_SECTION_OPTIONS);
+                break;
+              case 'spatialCorrelated':
+                setupSection(el, () => withSpatialAttempts(generateConfigCorrelated()), SPATIAL_SECTION_OPTIONS);
+                break;
+              case 'field':
+                setupInfiniteFieldSection(el, fieldOptions);
+                break;
+              default:
+                break;
+            }
+          }
+        }
+
+        // Original module: entry.js
+        var select = document.querySelector('#example');
+        var help = document.querySelector('#help');
+        var mounted = /* @__PURE__ */ new Set();
+        var descriptions = {
+          spatialBland: 'Independent shape, size and color choices: many details, a similar overall texture.',
+          spatialBlandx2: 'Fewer, larger shapes make the individual choices easier to notice.',
+          spatialRanges: 'Each run chooses a restricted mix of shapes and ranges of sizes and colors.',
+          spatialDiscrete: 'Each run chooses a named palette and distinct size and shape categories.',
+          spatialSpecials: 'Rare features break familiar rules. Generate several times to find surprises.',
+          spatialCorrelated: 'Three prototypes tie shape, size and color together.',
+          field:
+            'Click or tap to start. Drag to pan; scroll or pinch to zoom. Click or use Generate again for a new field.',
+        };
+        function show() {
+          for (const section of document.querySelectorAll('main > section')) section.hidden = true;
+          document.getElementById(DEMO_SECTION_IDS[select.value]).hidden = false;
+          help.textContent = descriptions[select.value];
+          if (!mounted.has(select.value)) {
+            mountDemo({ sections: [select.value] });
+            mounted.add(select.value);
+          }
+        }
+        select.addEventListener('change', show);
+        document.querySelector('#regenerate').addEventListener('click', () => {
+          document.getElementById(DEMO_SECTION_IDS[select.value]).click();
+        });
+        show();
+      })();
+    </script>
+  </body>
+</html>
