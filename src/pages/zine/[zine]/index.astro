@@ -30,7 +30,7 @@ const n = zine.number;
         {zine.articles.map((p) => (
           <li>
             <a href={p.url}>{p.data.title}</a>
-            <span class="meta">{p.data.authors.join(', ')}</span>
+            <span class="meta">{p.authors.map((a) => a.data.name).join(', ')}</span>
           </li>
         ))}
       </ol>

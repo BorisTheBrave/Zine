@@ -23,7 +23,7 @@ const d = post.data;
     {d.description && <p>{d.description}</p>}
   </div>
   <footer>
-    <span>{d.authors.join(', ')}</span>
+    <span>{post.authors.map((a) => a.data.name).join(', ')}</span>
     <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
     {post.zines.map((n) => (
       <a class="tag" href={href(`zine/${n}/`)}>

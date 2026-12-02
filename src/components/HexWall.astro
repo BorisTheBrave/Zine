@@ -59,11 +59,11 @@ const h = Math.max(...ys) - minY + pad;
     aria-label="Everyone who has written for the zine"
   >
     {authors.map((a, i) => (
-      <a role="listitem" href={href(`authors/${a.slug}/`)} data-name={a.name} data-count={a.posts.length}>
+      <a role="listitem" href={href(`authors/${a.id}/`)} data-name={a.name} data-count={a.posts.length}>
         <title>{a.name}</title>
         <g transform={`translate(${cells[i][0].toFixed(3)} ${cells[i][1].toFixed(3)})`}>
           <g class="hex" style={`--d:${i * 25}ms`}>
-            <HexFace seed={a.slug} photo={a.photo} />
+            <HexFace seed={a.id} photo={a.photo} />
           </g>
         </g>
       </a>

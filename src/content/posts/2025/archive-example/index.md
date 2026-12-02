@@ -2,7 +2,7 @@
 title: An Older Post
 description: A sample post from last year.
 date: 2025-11-08
-authors: [PROCJAM Organisers]
+authors: [procjam-organisers]
 tags: [meta]
 ---
 

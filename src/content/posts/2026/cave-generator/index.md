@@ -2,7 +2,7 @@
 title: Cave Generator
 description: Caves grown from noise.
 date: 2026-11-24
-authors: [Sample Author, Another Sample]
+authors: [sample-author, another-sample]
 tags: [cellular automata, playable]
 cover: ./poster.png
 coverAlt: A purple cave map

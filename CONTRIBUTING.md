@@ -11,7 +11,7 @@
 title: Wave Function Collapse, by Hand
 description: One sentence that makes people want to read it.
 date: 2026-11-28
-authors: [Your Name]
+authors: [your-name] # your profile's file name
 tags: [tutorial, tiles]
 cover: ./cover.png # optional
 coverAlt: What the cover shows
@@ -32,7 +32,8 @@ zine: 2026
 
 ## Your profile
 
-Everyone who writes a post shows up on the [Everyone](https://procjam.github.io/Zine/authors/) page. To use a specific picture and add a bio, create `src/content/authors/<your-name>.yaml`, named to match the name you use in `authors:` (lowercase, dashes for spaces):
+Every author needs a profile at `src/content/authors/<your-name>.yaml`. The file name is what goes in `authors:`, so
+pick one nobody else has used. Only `name` is required:
 
 ```yaml
 name: Your Name

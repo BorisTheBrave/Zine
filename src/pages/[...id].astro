@@ -4,7 +4,6 @@ import { Image } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import Demo from '@/components/Demo.astro';
 import Video from '@/components/Video.astro';
-import { slug } from 'github-slugger';
 import { href, formatDate, REPO_URL } from '@/lib/site';
 import * as Posts from '@/lib/posts';
 
@@ -36,10 +35,10 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
       {d.description && <p class="dek">{d.description}</p>}
       <p class="meta">
         By{' '}
-        {d.authors.map((a, i) => (
+        {post.authors.map((a, i) => (
           <>
             {i > 0 && ', '}
-            <a href={href(`authors/${slug(a)}/`)}>{a}</a>
+            <a href={href(`authors/${a.id}/`)}>{a.data.name}</a>
           </>
         ))}
         {' · '}

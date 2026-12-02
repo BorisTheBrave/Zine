@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -10,7 +10,7 @@ const posts = defineCollection({
         title: z.string(),
         description: z.string().optional(),
         date: z.coerce.date(),
-        authors: z.array(z.string()).min(1),
+        authors: z.array(reference('authors')).min(1),
         tags: z.array(z.string()).default([]),
         cover: image().optional(),
         coverAlt: z.string().optional(),
@@ -38,7 +38,7 @@ const zines = defineCollection({
     z.object({
       title: z.string().optional(),
       cover: image().optional(),
-      editors: z.array(z.string()).default([]),
+      editors: z.array(reference('authors')).default([]),
       coverSeed: z.string().optional(),
       articles: z.array(z.string()).default([]),
     }),

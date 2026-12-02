@@ -14,7 +14,7 @@ const alphabetical = [...authors].sort((a, b) => a.name.localeCompare(b.name));
   <ul class="panel authors">
     {alphabetical.map((a) => (
       <li>
-        <a href={href(`authors/${a.slug}/`)}>{a.name}</a>
+        <a href={href(`authors/${a.id}/`)}>{a.name}</a>
         <span class="meta">
           {a.posts.length} {a.posts.length === 1 ? 'post' : 'posts'}
         </span>

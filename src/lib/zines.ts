@@ -22,7 +22,8 @@ export function loadZines(): Promise<Map<number, Zine>> {
 async function build(): Promise<Map<number, Zine>> {
   const posts = await Posts.all();
   const byId = new Map(posts.map((p) => [p.id, p]));
-  const entries = await getCollection('zines');
+  const [entries, profiles] = await Promise.all([getCollection('zines'), getCollection('authors')]);
+  const names = new Map(profiles.map((a) => [a.id, a.data.name]));
   const zines = new Map<number, Zine>();
   const problems: string[] = [];
 
@@ -32,6 +33,8 @@ async function build(): Promise<Map<number, Zine>> {
       problems.push(`src/content/zines/${entry.id}: zine files are named after the year, e.g. 2026.yaml`);
       continue;
     }
+    for (const { id } of entry.data.editors)
+      if (!names.has(id)) problems.push(`src/content/zines/${entry.id}: no profile at src/content/authors/${id}.yaml`);
     const placed: Post[] = [];
     for (const id of entry.data.articles) {
       const post = byId.get(Posts.cleanId(id));
@@ -56,7 +59,7 @@ async function build(): Promise<Map<number, Zine>> {
       number,
       title: entry.data.title ?? `PROCJAM Zine ${number}`,
       cover: entry.data.cover,
-      editors: entry.data.editors,
+      editors: entry.data.editors.map(({ id }) => names.get(id) ?? id),
       coverSeed: entry.data.coverSeed ?? `zine-${number}`,
       articles: [...placed, ...pending],
     });

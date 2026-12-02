@@ -1,7 +1,7 @@
 ---
 title: Chill - ProcJam 2022 Submission
 date: 2022-12-17
-authors: [Eli Davis]
+authors: [eli-davis]
 cover: ./chill-forest.png
 coverAlt: A snowy forest with the word CHILL carved into the ground
 ---

@@ -29,7 +29,7 @@ const articles = await Promise.all(
     };
   }),
 );
-const authors = [...new Set(list.flatMap((p) => p.data.authors))].sort();
+const authors = [...new Set(list.flatMap((p) => p.authors.map((a) => a.data.name)))].sort();
 ---
 
 <!doctype html>
@@ -59,7 +59,7 @@ const authors = [...new Set(list.flatMap((p) => p.data.authors))].sort();
           <li>
             <a href={`#${a.anchor}`}>
               <span class="t">{a.post.data.title}</span>
-              <span class="a">{a.post.data.authors.join(', ')}</span>
+              <span class="a">{a.post.authors.map((a) => a.data.name).join(', ')}</span>
             </a>
             <span class="p" data-ref={`#${a.anchor}`}></span>
           </li>
@@ -75,7 +75,7 @@ const authors = [...new Set(list.flatMap((p) => p.data.authors))].sort();
         <header>
           <h1>{post.data.title}</h1>
           {post.data.description && <p class="dek">{post.data.description}</p>}
-          <p class="byline">{post.data.authors.join(' & ')}</p>
+          <p class="byline">{post.authors.map((a) => a.data.name).join(' & ')}</p>
         </header>
         {live && <LiveFigure post={post} url={url} />}
         <div class="body">
