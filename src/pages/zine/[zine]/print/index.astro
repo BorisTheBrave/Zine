@@ -93,6 +93,9 @@ const authors = [...new Set(list.flatMap((p) => p.authors.map((a) => a.data.name
     </section>
 
     <script is:inline>
+      // Paged.js waits for images before pagination; off-screen lazy images never start loading.
+      for (const image of document.images) image.loading = 'eager';
+
       window.PagedConfig = {
         after: () => {
           window.__zineReady = true;
