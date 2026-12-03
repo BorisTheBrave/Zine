@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import Demo from '@/components/Demo.astro';
+import InlineDemos from '@/components/InlineDemos.astro';
 import Video from '@/components/Video.astro';
 import { href, formatDate, REPO_URL } from '@/lib/site';
 import * as Posts from '@/lib/posts';
@@ -16,6 +17,11 @@ const d = post.data;
 const { Content } = await render(post);
 const asset = (rel: string) => href(`content/${post.id}/${rel.replace(/^\.\//, '')}`);
 const demo = d.demo && asset(d.demo.entry);
+const inlineDemos =
+  d.demo?.inline.map((figure) => ({
+    image: figure.image.src,
+    src: `${demo}#${encodeURIComponent(figure.fragment)}`,
+  })) ?? [];
 const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.video.src));
 ---
 
@@ -46,7 +52,7 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
       </p>
     </header>
 
-    {demo ? (
+    {inlineDemos.length > 0 ? null : demo ? (
       <Demo src={demo} height={d.demo!.height} title={d.title} poster={post.poster} seed={post.id} />
     ) : video ? (
       <Video src={video} loop={d.video!.loop} poster={post.poster} title={d.title} />
@@ -54,9 +60,10 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
       d.cover && <Image class="cover" src={d.cover} alt={d.coverAlt ?? ''} width={1400} />
     )}
 
-    <div class="prose panel">
+    <div class="prose panel" data-inline-demos={inlineDemos.length ? JSON.stringify(inlineDemos) : undefined}>
       <Content />
     </div>
+    {inlineDemos.length > 0 && <InlineDemos />}
 
     <footer class="post-footer">
       {d.tags.map((t) => (

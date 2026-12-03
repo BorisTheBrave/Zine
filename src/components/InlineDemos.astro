@@ -1,0 +1,73 @@
+<script>
+  interface InlineDemo {
+    image: string;
+    src: string;
+  }
+
+  // Astro's optimized image URLs keep the source stem and append transformation options.
+  function imageStem(src: string) {
+    const url = new URL(src, location.href);
+    const source = decodeURIComponent(url.searchParams.get('href') ?? url.pathname).split('?')[0];
+    return source
+      .split('/')
+      .pop()!
+      .replace(/\.[^.]+$/, '');
+  }
+
+  for (const article of document.querySelectorAll<HTMLElement>('[data-inline-demos]')) {
+    const figures: InlineDemo[] = JSON.parse(article.dataset.inlineDemos!);
+    for (const image of article.querySelectorAll<HTMLImageElement>('img')) {
+      const stem = imageStem(image.getAttribute('src')!);
+      const figure = figures.find((item) => {
+        const source = imageStem(item.image);
+        return stem === source || stem.startsWith(`${source}_`);
+      });
+      if (!figure) continue;
+
+      const wrapper = document.createElement('span');
+      wrapper.className = 'inline-demo';
+      image.before(wrapper);
+      wrapper.append(image);
+
+      const frame = document.createElement('iframe');
+      frame.src = figure.src;
+      frame.title = `${image.alt} Click an example to regenerate; hover or focus for its settings.`;
+      frame.loading = 'lazy';
+      frame.setAttribute('sandbox', 'allow-scripts allow-pointer-lock');
+      frame.setAttribute('allow', 'fullscreen; gamepad; autoplay');
+      frame.addEventListener('load', () => wrapper.classList.add('is-ready'), { once: true });
+      wrapper.append(frame);
+    }
+  }
+</script>
+
+<style is:global>
+  .inline-demo {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+    line-height: 0;
+  }
+  .inline-demo > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .inline-demo > iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    opacity: 0;
+  }
+  .inline-demo.is-ready > iframe {
+    opacity: 1;
+  }
+  @media print {
+    .inline-demo > iframe {
+      display: none;
+    }
+  }
+</style>

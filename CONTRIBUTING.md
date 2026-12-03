@@ -65,6 +65,22 @@ Demos run offline, in a sandbox:
 The build adds a security policy to your `index.html` that enforces the network and `eval` rules, so test with
 `npm run dev`: if something works on its own but breaks there, it is probably reaching outside its folder.
 
+### Interactive figures in the article
+
+To make Markdown illustrations interactive in place, map each image to a fragment of your demo:
+
+```yaml
+demo:
+  inline:
+    - image: ./comparison.svg
+      fragment: comparison
+```
+
+Keep the usual Markdown image in the article. On the web it is enhanced with a sandboxed iframe loading
+`demo/index.html#comparison`, at the image's aspect ratio. Your demo should read the fragment and display
+that figure without extra page chrome. With inline figures, the separate top-of-article player is omitted.
+The static image remains the print and no-JavaScript fallback. The same sandbox restrictions apply.
+
 ## Video
 
 Short loops (a few MB, `.webm` or `.mp4`) can live in your folder:

@@ -6,12 +6,27 @@ authors: [boris-the-brave]
 tags: [procgen, gamedev, tutorial, playable]
 zine: 2026
 cover: ./03-ranges.svg
-coverAlt: Two generated scatterings with contrasting mixes of shapes and colors.
+coverAlt: Eight generated scatterings with contrasting mixes of shapes and colors.
 demo:
   height: 560
+  inline:
+    - image: ./01-baseline.svg
+      fragment: spatialBland
+    - image: ./02-larger-shapes.svg
+      fragment: spatialBlandx2
+    - image: ./03-ranges.svg
+      fragment: spatialRanges
+    - image: ./04-discrete.svg
+      fragment: spatialDiscrete
+    - image: ./05-rare-variants.svg
+      fragment: spatialSpecials
+    - image: ./06-correlation.svg
+      fragment: spatialCorrelated
+    - image: ./07-spatial-variation.svg
+      fragment: field
 ---
 
-_Originally published as [Oatmeal Spice](https://www.boristhebrave.com/2026/07/05/oatmeal-spice/) on 5 July 2026. This zine edition uses static examples from the same generators. In the playable version, choose an example and select “Generate again” to explore more results._
+_Originally published as [Oatmeal Spice](https://www.boristhebrave.com/2026/07/05/oatmeal-spice/) on 5 July 2026. The web figures start with the examples printed here: click an image to regenerate it, and hover or focus it to see its settings._
 
 Say you’ve written a little procedural generation program. Say it’s some art, music or level generator. It looks kinda cool, but after a few generations, you are already bored with it. Somehow, for all your careful design, all your generated results look samey, boring. This is **[Kate Compton’s ten-thousand bowl of oatmeal problem](https://galaxykate0.tumblr.com/post/139774965871/so-you-want-to-build-a-generator)**: every bowl of oatmeal is unique, but that does not make them interesting or valuable.
 
@@ -19,11 +34,11 @@ What can you do about it? In this article, I want to talk about how we can impro
 
 Let’s start with a little image generator I’ve made. It’s inspired by [Frank Force’s Auto Park](https://frankforce.com/auto-park-generative-abstract-parking/), and it’s simply a random scattering of shapes with different sizes and colors.
 
-![Two random scatterings of circles, crescents and stars with similar sizes and colors.](./01-baseline.svg)
+![Eight random scatterings of circles, crescents and stars with similar sizes and colors.](./01-baseline.svg)
 
-_Two runs of the original generator: the details change, but the overall texture stays much the same._
+_Eight runs of the original generator: the details change, but the overall texture stays much the same._
 
-**Compare the two generated examples above.**
+**Compare the eight generated examples above.**
 
 I think you’ll agree the images are very similar. If I showed you one of these, and later asked you to pick it out of five other generations, it would be very difficult. At best, sometimes an unusual configuration, such as one crescent nesting in another will randomly appear.
 
@@ -33,7 +48,7 @@ What’s happening is that the human mind is very good at patterns and abstracti
 
 With so many shapes on the screen, it’s natural for the brain summarise by averaging. Just using larger shape lets us focus more on the specific shapes picked:
 
-![Two scatterings with fewer, larger circles, crescents and stars.](./02-larger-shapes.svg)
+![Eight scatterings with fewer, larger circles, crescents and stars.](./02-larger-shapes.svg)
 
 _Larger shapes make individual choices easier to notice._
 
@@ -41,7 +56,7 @@ But in a sense, this is cheating, perhaps there were other aesthetic reasons tha
 
 Instead, here’s a variant of the generator, that before each run, makes a few random choices: what should the mix of shapes be, and what range of colors and sizes to use. These few choices are then used to generate all the shapes in the image. i.e. The full range of variation is the same as the original generator, we just pick a subset to use each time.
 
-![Two runs using different restricted mixes of shapes, colors and sizes.](./03-ranges.svg)
+![Eight runs using different restricted mixes of shapes, colors and sizes.](./03-ranges.svg)
 
 _Each run chooses its own mix of shapes and its own color and size ranges._
 
@@ -53,7 +68,7 @@ Another way to make your decisions more distinct is to avoid continuous distribu
 
 Instead of color ranges, pick a palette and stick to it. Instead of a range, restrict to 2-4 values inside that.
 
-![Two generated images using distinct named palettes and size categories.](./04-discrete.svg)
+![Eight generated images using distinct named palettes and size categories.](./04-discrete.svg)
 
 _Discrete choices give each run a more recognizable palette and character._
 
@@ -65,9 +80,9 @@ Standing out so much is helpful for another idea, which is you make some feature
 
 In the following generator, I have designated quite a few special case, none of them occuring with frequency more than 10%. Some of them are special features (such as “no-collision”, which allows shapes to overlap), and others are just parameter choices that are distinct enough to stand apart. I’ve been careful that the really strange ones pretty rare – you must establish a rule before you break it.
 
-![A typical scattering beside a rare variant where shapes can overlap.](./05-rare-variants.svg)
+![Eight generated scatterings, including a typical run and a rare variant where shapes can overlap.](./05-rare-variants.svg)
 
-_A typical run (left) and a selected “no-collision” variant (right). The examples are chosen for comparison; rare variants do not occur this often._
+_Eight runs, including a typical run (top left) and a selected “no-collision” variant (second in the top row). These examples are chosen for comparison, not to show how often rare variants occur._
 
 NB: As a rule of thumb, if you sum up the chance of appearance of each of your features flags, you get an indication of how often _something_ will happen. When they sum to 50%, you have a 40% chance of seeing at least one. If they sum to 100%, you have a 65% chance, and if they sum to 200% you have an 85% chance.
 
@@ -77,7 +92,7 @@ All the previous examples have chosen size, shape and color completely independe
 
 This example generates 3 random shapes, and (mostly) reuses their properties for all subsequent shapes. The patterns are easily discernable, but still form a lot of distinctiveness.
 
-![Two scatterings with recurring combinations of shape, size and color.](./06-correlation.svg)
+![Eight scatterings with recurring combinations of shape, size and color.](./06-correlation.svg)
 
 _Each run reuses three prototypes, tying shape, size and color together._
 

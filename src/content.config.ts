@@ -19,6 +19,7 @@ const posts = defineCollection({
           .object({
             entry: z.string().default('demo/index.html'),
             height: z.number().default(480),
+            inline: z.array(z.object({ image: image(), fragment: z.string() })).default([]),
           })
           .optional(),
         video: z
