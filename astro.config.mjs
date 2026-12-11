@@ -1,29 +1,36 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { satteri } from '@astrojs/markdown-satteri';
-import { defineMdastPlugin } from 'satteri';
+import { satteri, satteriCreateHighlightFn, satteriHighlightPlugin } from '@astrojs/markdown-satteri';
+import { defineHastPlugin } from 'satteri';
+import { defaultSchema, sanitize } from 'hast-util-sanitize';
 import contentAssets from './integrations/content-assets.mjs';
 
-function safeUrl(node, ctx) {
-  if (URL.canParse(node.url) && !/^(https?|mailto):/i.test(node.url)) ctx.replaceNode(node, { ...node, url: '#' });
-}
+const columnAlign = ['style', 'text-align: left', 'text-align: center', 'text-align: right'];
 
-const safeMarkdown = defineMdastPlugin({
-  name: 'safe-markdown',
-  html(node, ctx) {
-    ctx.replaceNode(node, { type: 'text', value: node.value });
+const schema = {
+  ...defaultSchema,
+  tagNames: [...defaultSchema.tagNames, 'abbr', 'dfn', 'cite', 'aside', 'figure', 'figcaption'],
+  attributes: { ...defaultSchema.attributes, th: [columnAlign], td: [columnAlign] },
+  protocols: { ...defaultSchema.protocols, href: ['http', 'https', 'mailto'] },
+  clobber: ['name'],
+};
+
+const sanitizeHtml = defineHastPlugin({
+  name: 'sanitize-html',
+  after(root, ctx) {
+    ctx.replaceNode(root, sanitize(root, schema));
   },
-  link: safeUrl,
-  definition: safeUrl,
-  image: safeUrl,
 });
+
+const highlight = satteriHighlightPlugin(await satteriCreateHighlightFn('shiki'));
 
 export default defineConfig({
   site: process.env.SITE_URL ?? 'https://procjam.github.io',
   base: process.env.BASE_PATH ?? '/Zine',
   trailingSlash: 'always',
   markdown: {
-    processor: satteri({ mdastPlugins: [safeMarkdown] }),
+    syntaxHighlight: false,
+    processor: satteri({ features: { rawHtml: true }, hastPlugins: [sanitizeHtml, highlight] }),
   },
   integrations: [contentAssets(), sitemap({ filter: (page) => !page.includes('/print/') })],
 });

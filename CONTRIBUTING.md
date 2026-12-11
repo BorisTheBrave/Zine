@@ -20,7 +20,7 @@ coverAlt: What the cover shows
 Your article, in Markdown. Images: ![a tiled map](./map.png)
 ```
 
-Use Markdown only: raw HTML is shown as plain text rather than rendered.
+Some HTML works: `<abbr>`, `<dfn>`, `<cite>`, `<aside>`, `<figure>`, `<figcaption>`, `<details>` and `<kbd>`. Everything else gets stripped.
 
 ### Putting it in the zine
 

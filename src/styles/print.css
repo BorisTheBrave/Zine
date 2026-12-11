@@ -236,6 +236,36 @@ article h1 {
   border-left: 1mm solid var(--purple-soft);
   font-style: italic;
 }
+.body aside {
+  margin: 3mm 0;
+  padding: 2mm 3mm;
+  background: var(--panel);
+  break-inside: avoid;
+}
+.body figure {
+  margin: 3mm 0;
+}
+.body figcaption {
+  font-size: 7pt;
+  break-after: avoid;
+}
+.body table {
+  border-collapse: collapse;
+  font-size: 7pt;
+}
+.body th,
+.body td {
+  padding: 1mm 1.2mm;
+  border-bottom: 0.3mm solid #d9c4e6;
+  text-align: left;
+  vertical-align: top;
+}
+.body tr {
+  break-inside: avoid;
+}
+.body thead {
+  break-after: avoid;
+}
 
 .live {
   break-inside: avoid;

@@ -112,6 +112,31 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
     border-left: 4px solid var(--purple-soft);
     font-style: italic;
   }
+  .prose :global(aside) {
+    margin: 1.5rem 0;
+    padding: 0.75rem 1rem;
+    background: rgb(68 31 111 / 0.08);
+    border-radius: var(--radius);
+  }
+  .prose :global(figure) {
+    margin: 1.5rem 0;
+  }
+  .prose :global(figcaption) {
+    font-size: 0.85rem;
+    color: #5a4a6e;
+  }
+  .prose :global(table) {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    padding: 0.4rem 0.75rem;
+    border-bottom: 1px solid var(--panel-edge);
+    text-align: left;
+    vertical-align: top;
+  }
   .post-footer {
     display: flex;
     flex-wrap: wrap;
