@@ -95,6 +95,9 @@ const authors = [...new Set(zine.articles.flatMap((p) => p.authors.map((a) => a.
 
     <script is:inline>
       window.PagedConfig = {
+        before: () => {
+          for (const img of document.images) img.loading = 'eager';
+        },
         after: () => {
           window.__zineReady = true;
         },
