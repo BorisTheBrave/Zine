@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import Demo from '@/components/Demo.astro';
 import Heroes from '@/components/Heroes.astro';
@@ -21,13 +21,17 @@ export async function getStaticPaths() {
 const { post, others } = Astro.props;
 const d = post.data;
 const { Content } = await render(post);
+const preview = d.cover && {
+  src: (await getImage({ src: d.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' })).src,
+  alt: d.coverAlt ?? '',
+};
 const asset = (rel: string) => href(`content/${post.id}/${rel.replace(/^\.\//, '')}`);
 const demo = d.demo && asset(d.demo.entry);
 const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.video.src));
 ---
 
-<Base title={d.title} description={d.description}>
-  <article class="post">
+<Base title={d.title} description={d.description} image={preview} published={d.date}>
+  <article class="post" data-pagefind-body={post.version ? undefined : ''}>
     <header>
       <p class="kicker">
         <a href={href(`${d.year}/`)}>{d.year}</a>

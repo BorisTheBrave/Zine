@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import pagefind from 'astro-pagefind';
 import { satteri, satteriCreateHighlightFn, satteriHighlightPlugin } from '@astrojs/markdown-satteri';
 import { defineHastPlugin } from 'satteri';
 import { defaultSchema, sanitize } from 'hast-util-sanitize';
@@ -67,5 +68,5 @@ export default defineConfig({
     syntaxHighlight: false,
     processor: satteri({ features: { rawHtml: true }, hastPlugins: [sanitizeHtml, highlight] }),
   },
-  integrations: [contentAssets(), sitemap({ filter: (page) => !page.includes('/print/') })],
+  integrations: [contentAssets(), sitemap({ filter: (page) => !page.includes('/print/') }), pagefind()],
 });
