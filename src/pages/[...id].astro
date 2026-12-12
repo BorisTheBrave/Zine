@@ -87,6 +87,21 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
   </article>
 </Base>
 
+<script>
+  import { demoFrame } from '@/lib/demo-frame';
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.prose a[data-demo]')) {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      const img = link.querySelector('img')!;
+      const frame = demoFrame(link.href, img.alt);
+      frame.style.aspectRatio = `${img.width} / ${img.height}`;
+      link.replaceWith(frame);
+      frame.focus();
+    });
+  }
+</script>
+
 <style>
   .post {
     max-width: 46rem;
@@ -129,6 +144,36 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
   }
   .prose :global(img) {
     height: auto;
+    border-radius: var(--radius);
+  }
+  .prose :global(a[data-demo]) {
+    display: block;
+    background: var(--purple);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+  }
+  .prose :global(a[data-demo] img) {
+    display: block;
+    border-radius: 0;
+  }
+  .prose :global(a[data-demo])::after {
+    content: '▶ Play';
+    display: block;
+    padding: 0.4rem 0.9rem;
+    color: var(--purple-pale);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+  .prose :global(a[data-demo]:hover)::after {
+    text-decoration: underline;
+  }
+  .prose :global(iframe) {
+    display: block;
+    width: 100%;
+    min-height: 22rem;
+    border: 0;
     border-radius: var(--radius);
   }
   .prose :global(blockquote) {

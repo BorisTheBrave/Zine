@@ -75,6 +75,14 @@ Demos run offline, in a sandbox:
 The build adds a security policy to your `index.html` that enforces the network and `eval` rules, so test with
 `npm run dev`: if something works on its own but breaks there, it is probably reaching outside its folder.
 
+### Playable figures
+
+To make an image in the article playable, link it to your demo:
+
+```markdown
+[![Eight runs with contrasting palettes](./ranges.png)](./demo/?view=ranges)
+```
+
 ## Video
 
 Short loops (a few MB, `.webm` or `.mp4`) can live in your folder:

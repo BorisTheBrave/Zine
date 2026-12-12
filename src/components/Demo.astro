@@ -11,7 +11,7 @@ interface Props {
 const { src, height, title, poster, seed } = Astro.props;
 ---
 
-<figure class="demo" style={`--h:${height}px`}>
+<figure class="demo" style={`--h:${height}px`} data-src={src} data-title={title}>
   <div class="stage">
     <button class="play" type="button" data-play>
       {poster ? <img src={poster} alt="" /> : <Truchet seed={seed} cols={16} rows={10} />}
@@ -19,14 +19,6 @@ const { src, height, title, poster, seed } = Astro.props;
         <span aria-hidden="true">▶</span> Run {title}
       </span>
     </button>
-    <template>
-      <iframe
-        src={src}
-        title={title}
-        sandbox="allow-scripts allow-pointer-lock"
-        allow="fullscreen; gamepad; autoplay"
-      ></iframe>
-    </template>
   </div>
   <figcaption>
     <button class="btn" type="button" data-fullscreen>
@@ -36,11 +28,12 @@ const { src, height, title, poster, seed } = Astro.props;
 </figure>
 
 <script>
+  import { demoFrame } from '@/lib/demo-frame';
+
   function start(figure: HTMLElement): HTMLIFrameElement {
     const existing = figure.querySelector('iframe');
     if (existing) return existing;
-    const template = figure.querySelector('template')!;
-    const frame = template.content.querySelector('iframe')!.cloneNode() as HTMLIFrameElement;
+    const frame = demoFrame(figure.dataset.src!, figure.dataset.title!);
     figure.querySelector('[data-play]')!.replaceWith(frame);
     frame.focus();
     return frame;

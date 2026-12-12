@@ -39,6 +39,7 @@ async function load(): Promise<Post[]> {
     getCollection('authors'),
   ]);
   const byId = new Map(profiles.map((a) => [a.id, a]));
+  for (const e of [...entries, ...versionFiles]) if (!e.rendered) throw new Error(`${e.filePath}: failed to render`);
   const folders = new Set(entries.map((e) => e.id));
   const alternates = versionFiles
     .map((entry) => {

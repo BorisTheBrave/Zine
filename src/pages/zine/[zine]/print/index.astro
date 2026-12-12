@@ -93,16 +93,13 @@ const authors = [...new Set(zine.articles.flatMap((p) => p.authors.map((a) => a.
       <p class="site">{homeUrl}</p>
     </section>
 
-    <script is:inline>
-      window.PagedConfig = {
-        before: () => {
-          for (const img of document.images) img.loading = 'eager';
-        },
-        after: () => {
-          window.__zineReady = true;
-        },
-      };
+    <script>
+      import { Previewer } from 'pagedjs';
+
+      for (const img of document.images) img.loading = 'eager';
+      for (const link of document.querySelectorAll('a[data-demo]')) link.replaceWith(...link.childNodes);
+      await new Previewer().preview();
+      document.body.dataset.ready = '';
     </script>
-    <script is:inline src={href('vendor/paged.polyfill.min.js')}></script>
   </body>
 </html>

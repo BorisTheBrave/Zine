@@ -42,7 +42,7 @@ A pretty low-hanging fruit for adding variation to the appearance of our polygon
 
 The difference between the circle and brush stamps is noticeable, but not really discernible. I don't think the brush stamp is distinct enough to come through. Stroke, on the other hand, was a success _only_ when we aligned the strokes to all point in a similar direction (with jitter, of course). Without that alignment, we just get a different mushy noise pattern.
 
-![Mask Matrix](./screenshots/mask-matrix/mask-matrix.png)
+[![Mask Matrix](./screenshots/mask-matrix/mask-matrix.png)](./demo/?circle=32&distance=7&mask=stroke)
 
 
 ## Edge Wobble: Screen Space vs. World Space
@@ -78,7 +78,7 @@ Lighting in this renderer was tackled in two ways: global lighting and "lit poly
 
 "Lit polygons" are a special case meant to address a glaring issue with this watercolor rendering technique: everything fucking blends. So if you want bright light colors, they'll look fine until the camera lines up such that they overlap a darker color. Blending is both the feature and the bug of this renderer. I had to employ an alternative blend step for specifically tagged polygons, as a hack to keep the light's colors intact for the open elevator doors. Instead of the `multiply` operation all layers normally get, we change the canvas operation to [screen](https://www.w3.org/TR/compositing-1/#blendingscreen) to keep values from ever darkening.
 
-![Lighting Matrix](./screenshots/lighting/lighting-matrix.png)
+[![Lighting Matrix](./screenshots/lighting/lighting-matrix.png)](./demo/?cube&view=1.5,1.6,-3.5,-0.4,-0.26)
 
 Why use `screen` over the `lighten` operation? Two reasons:
 

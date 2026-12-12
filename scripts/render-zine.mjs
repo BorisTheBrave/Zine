@@ -24,7 +24,7 @@ try {
     const page = await browser.newPage();
     const url = `http://localhost:4329${base}/zine/${zine}/print/`;
     await page.goto(url, { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => window.__zineReady === true, null, { timeout: 120_000 });
+    await page.waitForSelector('body[data-ready]', { timeout: 120_000 });
     const out = join(zineDir, `${zine}.pdf`);
     await page.pdf({ path: out, preferCSSPageSize: true, printBackground: true });
     const pages = await page.locator('.pagedjs_page').count();

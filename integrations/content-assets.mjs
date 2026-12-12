@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { slug } from 'github-slugger';
 
 const SRC = 'src/content/posts';
-const PAGED = 'node_modules/pagedjs/dist/paged.polyfill.min.js';
 
 const DEMO_CSP = [
   "default-src 'self' data: blob:",
@@ -56,7 +55,6 @@ async function sync(root, publicDir) {
     await copyAsset(file, join(out, publicPath(relative(src, file))));
     n++;
   }
-  await cp(resolve(root, PAGED), join(publicDir, 'vendor', 'paged.polyfill.min.js'));
   return n;
 }
 
@@ -91,7 +89,7 @@ export default function contentAssets() {
         publicDir = fileURLToPath(config.publicDir);
         updateConfig({ vite: { plugins: [demoFrames(`${config.base.replace(/\/$/, '')}/content/`)] } });
         const n = await sync(root, publicDir);
-        logger.info(`copied ${n} post assets and Paged.js into public/`);
+        logger.info(`copied ${n} post assets into public/`);
       },
       'astro:server:setup': ({ server, logger }) => {
         const src = resolve(root, SRC);
