@@ -15,6 +15,7 @@ const posts = defineCollection({
         tags: z.array(z.string()).default([]),
         cover: image().optional(),
         coverAlt: z.string().optional(),
+        heroes: z.array(z.object({ image: image(), alt: z.string() })).default([]),
         zine: z.number().int().optional(),
         demo: z
           .object({

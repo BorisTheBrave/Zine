@@ -22,6 +22,17 @@ Your article, in Markdown. Images: ![a tiled map](./map.png)
 
 Some HTML works: `<abbr>`, `<dfn>`, `<cite>`, `<aside>`, `<figure>`, `<figcaption>`, `<details>` and `<kbd>`. Everything else gets stripped.
 
+### Hero images
+
+Images you want to show off go in `heroes`. They appear as a carousel at the top of the post, and are left out of the
+printed zine.
+
+```yaml
+heroes:
+  - image: ./forest.png
+    alt: A snowy forest of evergreen trees
+```
+
 ### Putting it in the zine
 
 Posts appear on the site by default. To ask for one to go in a year's printed zine, add:

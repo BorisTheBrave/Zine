@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import Demo from '@/components/Demo.astro';
+import Heroes from '@/components/Heroes.astro';
 import Video from '@/components/Video.astro';
 import { href, formatDate, REPO_URL } from '@/lib/site';
 import * as Posts from '@/lib/posts';
@@ -69,8 +70,9 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
     ) : video ? (
       <Video src={video} loop={d.video!.loop} poster={post.poster} title={d.title} />
     ) : (
-      d.cover && <Image class="cover" src={d.cover} alt={d.coverAlt ?? ''} width={1400} />
+      d.heroes.length === 0 && d.cover && <Image class="cover" src={d.cover} alt={d.coverAlt ?? ''} width={1400} />
     )}
+    {d.heroes.length > 0 && <Heroes heroes={d.heroes} />}
 
     <div class="prose panel">
       <Content />

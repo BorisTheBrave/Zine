@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import type { Post } from '@/lib/posts';
+
+interface Props {
+  heroes: Post['data']['heroes'];
+}
+const { heroes } = Astro.props;
+---
+
+<swiper-container navigation pagination keyboard loop>
+  {heroes.map((hero) => (
+    <swiper-slide>
+      <Image src={hero.image} alt={hero.alt} width={1400} />
+    </swiper-slide>
+  ))}
+</swiper-container>
+
+<script>
+  import { register } from 'swiper/element/bundle';
+
+  register();
+</script>
+
+<style>
+  swiper-container {
+    --swiper-theme-color: var(--purple-pale);
+    margin-bottom: 2rem;
+    background: var(--purple);
+    border-radius: var(--radius);
+  }
+  swiper-slide {
+    aspect-ratio: 16 / 9;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+</style>

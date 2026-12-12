@@ -6,6 +6,25 @@ authors: [eli-davis]
 tags: [rendering, watercolor]
 cover: ./cover.jpg
 coverAlt: Blue watercolor paths overlapping on a pale floor, seen from above beside a dark building
+heroes:
+  - image: ./heroes/01.jpg
+    alt: Overlapping blue watercolor outlines of walked paths, seen from directly above
+  - image: ./heroes/02.jpg
+    alt: Blue watercolor path outlines crossing a pale floor, seen at an angle
+  - image: ./heroes/03.jpg
+    alt: A dark striped tower beside faint blue paths and a thin elevator shaft
+  - image: ./heroes/04.jpg
+    alt: Blue paths running between a dark building and a doorway lit in yellow
+  - image: ./heroes/05.jpg
+    alt: Dark towers with a few yellow-lit windows, seen from the ground looking up
+  - image: ./heroes/06.jpg
+    alt: A close view of dark tower walls with yellow-lit windows
+  - image: ./heroes/07.jpg
+    alt: Dark towers converging on a bright point of sky, seen from below
+  - image: ./heroes/08.jpg
+    alt: A grid of pale watercolor squares with a single dark square near the centre
+  - image: ./heroes/09.jpg
+    alt: A wall of pale watercolor squares with one dark square, seen at an angle
 zine: 2026
 demo:
   height: 460
