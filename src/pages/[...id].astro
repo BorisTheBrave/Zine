@@ -9,9 +9,15 @@ import * as Posts from '@/lib/posts';
 
 export async function getStaticPaths() {
   const posts = await Posts.all();
-  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+  return posts.flatMap((article) => {
+    const versions = [article, ...article.versions];
+    return versions.map((post) => ({
+      params: { id: post.version ? `${post.id}/${post.version}` : post.id },
+      props: { post, others: versions.filter((v) => v !== post) },
+    }));
+  });
 }
-const { post } = Astro.props;
+const { post, others } = Astro.props;
 const d = post.data;
 const { Content } = await render(post);
 const asset = (rel: string) => href(`content/${post.id}/${rel.replace(/^\.\//, '')}`);
@@ -44,6 +50,18 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
         {' · '}
         <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
       </p>
+      {others.length > 0 && (
+        <p class="versions">
+          {post.version && `You're reading the ${post.version} version. `}
+          Also available:{' '}
+          {others.map((v, i) => (
+            <>
+              {i > 0 && ', '}
+              <a href={v.url}>{v.version ?? 'original'} version</a>
+            </>
+          ))}
+        </p>
+      )}
     </header>
 
     {demo ? (
@@ -92,6 +110,13 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
   .dek {
     font-size: 1.15rem;
     margin: 0 0 0.5rem;
+  }
+  .versions {
+    margin: 1rem 0 0;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.9rem;
+    background: rgb(68 31 111 / 0.08);
+    border-radius: var(--radius);
   }
   .cover {
     width: 100%;

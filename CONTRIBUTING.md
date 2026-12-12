@@ -30,6 +30,16 @@ Posts appear on the site by default. To ask for one to go in a year's printed zi
 zine: 2026
 ```
 
+### More than one version
+
+To publish a second version of a post, such as a shorter one for print, add `index.<name>.md` next to `index.md`.
+`index.zine.md` gets its own page at `/<year>/<your-post-slug>/zine/`, and each version links to the others.
+
+A version takes its details from `index.md`. Its frontmatter is optional and can only change `title`, `description`,
+`cover` and `coverAlt`.
+
+The printed zine uses a post's `zine` version when it has one.
+
 ## Your profile
 
 Every author needs a profile at `src/content/authors/<your-name>.yaml`. The file name is what goes in `authors:`, so

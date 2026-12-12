@@ -5,6 +5,7 @@ import '@/styles/print.css';
 import LiveFigure from '@/components/LiveFigure.astro';
 import { href } from '@/lib/site';
 import { loadZines } from '@/lib/zines';
+import * as Posts from '@/lib/posts';
 import Truchet from '@/components/Truchet.astro';
 import QrCode from '@/components/QrCode.astro';
 
@@ -13,12 +14,12 @@ export async function getStaticPaths() {
   return [...zines.values()].map((zine) => ({ params: { zine: String(zine.number) }, props: { zine } }));
 }
 const { zine } = Astro.props;
-const list = zine.articles;
 const homeUrl = new URL(href(), Astro.site).toString();
 
 const articles = await Promise.all(
-  list.map(async (post) => {
-    const url = new URL(post.url, Astro.site).toString();
+  zine.articles.map(async (article) => {
+    const post = Posts.version(article, 'zine');
+    const url = new URL(article.url, Astro.site).toString();
     const live = Boolean(post.data.demo || post.data.video);
     return {
       post,
@@ -29,7 +30,7 @@ const articles = await Promise.all(
     };
   }),
 );
-const authors = [...new Set(list.flatMap((p) => p.authors.map((a) => a.data.name)))].sort();
+const authors = [...new Set(zine.articles.flatMap((p) => p.authors.map((a) => a.data.name)))].sort();
 ---
 
 <!doctype html>

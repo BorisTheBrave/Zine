@@ -60,23 +60,40 @@ async function sync(root, publicDir) {
   return n;
 }
 
+function demoFrames(assetsUrl) {
+  return {
+    name: 'content-assets:demo-frames',
+    enforce: 'post',
+    configureServer: (server) => () => {
+      // Must sit ahead of Astro's Sec-Fetch check, which 403s whatever a sandboxed demo frame requests.
+      server.middlewares.stack.unshift({
+        route: '',
+        handle: (req, res, next) => {
+          if (req.url?.startsWith(assetsUrl)) {
+            delete req.headers['sec-fetch-site'];
+            res.setHeader('Access-Control-Allow-Origin', '*');
+          }
+          next();
+        },
+      });
+    },
+  };
+}
+
 export default function contentAssets() {
   let root;
   let publicDir;
   return {
     name: 'content-assets',
     hooks: {
-      'astro:config:setup': async ({ config, logger }) => {
+      'astro:config:setup': async ({ config, logger, updateConfig }) => {
         root = fileURLToPath(config.root);
         publicDir = fileURLToPath(config.publicDir);
+        updateConfig({ vite: { plugins: [demoFrames(`${config.base.replace(/\/$/, '')}/content/`)] } });
         const n = await sync(root, publicDir);
         logger.info(`copied ${n} post assets and Paged.js into public/`);
       },
       'astro:server:setup': ({ server, logger }) => {
-        server.middlewares.use((req, res, next) => {
-          if (req.url?.includes('/content/')) res.setHeader('Access-Control-Allow-Origin', '*');
-          next();
-        });
         const src = resolve(root, SRC);
         server.watcher.add(src);
         const onChange = async (file) => {

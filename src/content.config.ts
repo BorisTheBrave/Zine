@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { slug } from 'github-slugger';
 
 const posts = defineCollection({
   loader: glob({ pattern: '**/index.md', base: './src/content/posts' }),
@@ -32,6 +33,26 @@ const posts = defineCollection({
       .transform((d) => ({ ...d, year: d.date.getUTCFullYear() })),
 });
 
+const versions = defineCollection({
+  loader: glob({
+    pattern: '**/index.*.md',
+    base: './src/content/posts',
+    generateId: ({ entry }) =>
+      entry
+        .replace(/index\.(.+)\.md$/, '$1')
+        .split('/')
+        .map((part) => slug(part))
+        .join('/'),
+  }),
+  schema: ({ image }) =>
+    z.strictObject({
+      title: z.string().optional(),
+      description: z.string().optional(),
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+    }),
+});
+
 const zines = defineCollection({
   loader: glob({ pattern: '*.{yaml,yml}', base: './src/content/zines' }),
   schema: ({ image }) =>
@@ -56,4 +77,4 @@ const authors = defineCollection({
     }),
 });
 
-export const collections = { posts, zines, authors };
+export const collections = { posts, versions, zines, authors };
