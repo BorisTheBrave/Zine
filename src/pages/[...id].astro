@@ -96,14 +96,38 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
 <script>
   import { demoFrame } from '@/lib/demo-frame';
 
+  // Prepare opted-in figures in order. A click can jump ahead of the queue.
+  let queue = Promise.resolve();
   for (const link of document.querySelectorAll<HTMLAnchorElement>('.prose a[data-demo]')) {
-    link.addEventListener('click', (event) => {
+    const img = link.querySelector('img')!;
+    const player = document.createElement('span');
+    player.className = 'inline-player';
+    link.before(player);
+    player.append(link);
+
+    const frame = demoFrame(link.href, img.alt);
+    const ready = new Promise<void>((resolve) => {
+      frame.addEventListener('load', () => requestAnimationFrame(() => resolve()), { once: true });
+    });
+    function prepare() {
+      if (!frame.isConnected) player.append(frame);
+      return ready;
+    }
+
+    if (new URL(link.href).searchParams.has('preload')) {
+      img.loading = 'eager';
+      queue = queue.then(prepare);
+    }
+
+    link.addEventListener('click', async (event) => {
       event.preventDefault();
-      const img = link.querySelector('img')!;
-      const frame = demoFrame(link.href, img.alt);
-      frame.style.aspectRatio = `${img.width} / ${img.height}`;
-      link.replaceWith(frame);
-      frame.focus();
+      if (player.hasAttribute('aria-busy')) return;
+      player.setAttribute('aria-busy', 'true');
+      await prepare();
+      const focused = document.activeElement === link;
+      player.removeAttribute('aria-busy');
+      player.classList.add('playing');
+      if (focused) frame.focus({ preventScroll: true });
     });
   }
 </script>
@@ -152,35 +176,66 @@ const video = d.video && (URL.canParse(d.video.src) ? d.video.src : asset(d.vide
     height: auto;
     border-radius: var(--radius);
   }
+  .prose :global(.inline-player),
   .prose :global(a[data-demo]) {
+    position: relative;
     display: block;
     background: var(--purple);
     border-radius: var(--radius);
-    overflow: hidden;
-    text-decoration: none;
   }
   .prose :global(a[data-demo] img) {
     display: block;
-    border-radius: 0;
+    width: 100%;
   }
   .prose :global(a[data-demo])::after {
     content: '▶ Play';
-    display: block;
-    padding: 0.4rem 0.9rem;
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    border: 2px solid var(--purple-pale);
+    background: var(--purple);
     color: var(--purple-pale);
-    font-family: var(--display);
-    font-weight: 800;
-    font-size: 0.85rem;
+    font: 800 0.85rem/1.6 var(--display);
+    white-space: nowrap;
   }
   .prose :global(a[data-demo]:hover)::after {
     text-decoration: underline;
   }
-  .prose :global(iframe) {
-    display: block;
+  .prose :global(.inline-player[aria-busy])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    background: rgb(255 255 255 / 45%);
+    cursor: progress;
+  }
+  .prose :global(.inline-player iframe) {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    min-height: 22rem;
+    height: 100%;
     border: 0;
     border-radius: var(--radius);
+    visibility: hidden;
+  }
+  @media screen {
+    .prose :global(.inline-player.playing iframe) {
+      visibility: visible;
+    }
+    .prose :global(.inline-player.playing a) {
+      visibility: hidden;
+    }
+  }
+  .prose :global(.inline-player[aria-busy] a)::after {
+    display: none;
+  }
+  @media print {
+    .prose :global(a[data-demo])::after,
+    .prose :global(.inline-player[aria-busy])::after {
+      display: none;
+    }
   }
   .prose :global(blockquote) {
     margin: 1.5rem 0;
